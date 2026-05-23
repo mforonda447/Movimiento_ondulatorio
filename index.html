@@ -1,0 +1,2835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimiento Ondulatorio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Space Grotesk',sans-serif;background:#f9f5ee;color:#12091f;min-height:100vh;overflow-x:hidden;}
+
+/* ── VARIABLES ── */
+:root{
+  --bg:#f9f5ee; --card:#ffffff; --card2:#f3eefe; --border:rgba(124,58,237,.13);
+  --v:#7c3aed; --vd:#6d28d9; --vdd:#5b21b6;
+  --vl:#a78bfa;
+  --teal:#2dd4bf; --teald:#0d9488;
+  --rose:#f472b6; --rosed:#be185d;
+  --amb:#fbbf24; --ambd:#d97706;
+  --grn:#34d399; --grnd:#059669;
+  --sky:#38bdf8; --skyd:#0284c7;
+  --ink:#12091f;
+  --text:#12091f; --muted:#555; --dim:#888;
+}
+
+/* ── COVER ── */
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0c0a1e 0%,#1a0f3a 50%,#0c0a1e 100%);
+  position:relative;overflow:hidden;padding:4rem 2rem;text-align:center;}
+.cover::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 50% at 20% 30%,rgba(99,102,241,.3),transparent 60%),
+             radial-gradient(ellipse 60% 50% at 80% 70%,rgba(45,212,191,.18),transparent 60%),
+             radial-gradient(ellipse 50% 40% at 50% 95%,rgba(244,114,182,.12),transparent 60%);}
+.cover-content{position:relative;z-index:2;max-width:720px;}
+.cover-badge{display:inline-block;font-family:'Space Mono',monospace;font-size:.62rem;
+  letter-spacing:.25em;padding:.4rem 1.4rem;border-radius:999px;margin-bottom:2rem;
+  border:1px solid rgba(45,212,191,.4);color:var(--teal);background:rgba(45,212,191,.06);}
+.cover h1{font-size:clamp(2.6rem,6vw,4.5rem);font-weight:700;color:#fff;line-height:1.1;margin-bottom:1rem;}
+.cover h1 span{color:var(--vl);}
+.cover-sub{color:rgba(255,255,255,.45);font-size:.98rem;margin-bottom:3rem;}
+.authors-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.6rem 2.4rem;
+  display:inline-block;text-align:left;}
+.alabel{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.22em;
+  color:var(--rose);text-transform:uppercase;margin-bottom:.9rem;}
+.arow{display:flex;align-items:center;gap:.8rem;color:rgba(255,255,255,.85);font-size:.95rem;margin-bottom:.5rem;}
+.arow:last-child{margin-bottom:0;}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cover-waves{position:absolute;bottom:0;left:0;right:0;height:120px;}
+
+/* ── TOC ── */
+.toc{background:#12091f;padding:4rem 2rem;display:flex;flex-direction:column;align-items:center;}
+.toc-in{max-width:960px;width:100%;}
+.section-tag{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.25em;
+  text-transform:uppercase;color:var(--vl);margin-bottom:1rem;}
+.toc h2{font-size:1.8rem;font-weight:700;color:#fff;margin-bottom:2.2rem;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:.75rem;}
+.tc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;
+  padding:1.1rem 1.3rem;text-decoration:none;display:block;transition:all .25s ease;}
+.tc:hover{background:rgba(124,58,237,.14);border-color:var(--v);transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(124,58,237,.2);}
+.tc-num{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--vl);margin-bottom:.4rem;}
+.tc-title{color:#fff;font-size:.85rem;font-weight:600;line-height:1.3;}
+.tc-sub{color:rgba(255,255,255,.35);font-size:.72rem;margin-top:.25rem;}
+
+/* ── MAIN ── */
+.main{max-width:960px;margin:0 auto;padding:3.5rem 1.5rem 4rem;}
+
+/* ── SECTION HEADER ── */
+.sec-header{border-radius:12px;padding:2rem 2.2rem;margin-bottom:1.6rem;position:relative;overflow:hidden;}
+.sec-header::after{content:attr(data-n);position:absolute;right:1.5rem;top:-.3rem;
+  font-size:6rem;font-weight:700;color:rgba(255,255,255,.04);line-height:1;pointer-events:none;
+  font-family:'Space Mono',monospace;}
+.sec-header .section-tag{margin-bottom:.5rem;}
+.sec-header h3{font-size:1.6rem;font-weight:700;color:#fff;margin-bottom:.6rem;line-height:1.2;}
+.sec-header p{color:rgba(255,255,255,.5);font-size:.87rem;max-width:600px;}
+
+/* ── CARD ── */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;
+  padding:1.6rem 1.8rem;margin-bottom:1.2rem;box-shadow:0 4px 20px rgba(124,58,237,.07);}
+.card h4{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.9rem;display:flex;align-items:center;gap:.6rem;}
+.card-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;
+  justify-content:center;font-size:.9rem;flex-shrink:0;}
+.card p{color:#555;font-size:.87rem;line-height:1.7;margin-bottom:.75rem;}
+.card p:last-child{margin-bottom:0;}
+.card p strong{color:var(--ink);}
+
+/* ── MINI GRID (2-3 col auto) ── */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.75rem;margin:.9rem 0;}
+.mcard{border-radius:10px;padding:1rem 1.2rem;border:1px solid;}
+.mcard h5{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.4rem;}
+.mcard p{font-size:.8rem;line-height:1.5;margin:0;color:#555;}
+.mc-v{background:rgba(124,58,237,.06);border-color:rgba(124,58,237,.18);}.mc-v h5{color:var(--v);}
+.mc-t{background:rgba(45,212,191,.06);border-color:rgba(45,212,191,.2);}.mc-t h5{color:var(--teald);}
+.mc-r{background:rgba(244,114,182,.06);border-color:rgba(244,114,182,.2);}.mc-r h5{color:var(--rosed);}
+.mc-a{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.22);}.mc-a h5{color:var(--ambd);}
+.mc-g{background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.2);}.mc-g h5{color:var(--grnd);}
+.mc-s{background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.2);}.mc-s h5{color:var(--skyd);}
+
+/* ── FORMULA CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0;}
+.chip{font-family:'Space Mono',monospace;font-size:.76rem;padding:.38rem .85rem;border-radius:7px;}
+.ch-v{background:rgba(99,102,241,.15);color:var(--v);border:1px solid rgba(99,102,241,.25);}
+.ch-t{background:rgba(45,212,241,.12);color:var(--teal);border:1px solid rgba(45,212,191,.25);}
+.ch-r{background:rgba(244,114,182,.12);color:var(--rose);border:1px solid rgba(244,114,182,.25);}
+.ch-a{background:rgba(251,191,36,.12);color:var(--amb);border:1px solid rgba(251,191,36,.25);}
+.ch-g{background:rgba(74,222,128,.12);color:var(--grn);border:1px solid rgba(74,222,128,.25);}
+.ch-s{background:rgba(56,189,248,.12);color:var(--sky);border:1px solid rgba(56,189,248,.25);}
+.ch-dark{background:#12091f;color:#f9f5ee;border:1px solid var(--border);}
+
+/* ── TABLE ── */
+.dtable{width:100%;border-collapse:collapse;font-size:.83rem;margin:.8rem 0;}
+.dtable th{background:#12091f;color:var(--vl);font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.1em;padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border);}
+.dtable td{padding:.65rem .9rem;border-bottom:1px solid rgba(124,58,237,.08);color:#555;}
+.dtable tr:last-child td{border-bottom:none;}
+.dtable tr:hover td{background:rgba(124,58,237,.04);}
+.dtable td:first-child{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--v);}
+
+/* ── HIGHLIGHT BOXES ── */
+.hbox{border-radius:10px;padding:1.1rem 1.4rem;margin:.8rem 0;font-size:.86rem;line-height:1.65;}
+.hbox strong{display:block;margin-bottom:.3rem;font-size:.78rem;font-family:'Space Mono',monospace;letter-spacing:.1em;text-transform:uppercase;}
+.hb-v{background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);color:#4c1d95;}
+.hb-v strong{color:var(--v);}
+.hb-t{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.2);color:#134e4a;}
+.hb-t strong{color:var(--teald);}
+.hb-r{background:rgba(244,114,182,.07);border:1px solid rgba(244,114,182,.2);color:#831843;}
+.hb-r strong{color:var(--rosed);}
+.hb-a{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);color:#78350f;}
+.hb-a strong{color:var(--ambd);}
+.hb-g{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);color:#064e3b;}
+.hb-g strong{color:var(--grnd);}
+.hb-y{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.2);color:#713f12;}
+.hb-y strong{color:#ca8a04;}
+
+/* ── STEPS ── */
+.steps{counter-reset:s;margin:.8rem 0;}
+.step{display:flex;gap:.9rem;align-items:flex-start;margin-bottom:.75rem;}
+.step::before{counter-increment:s;content:counter(s);min-width:24px;height:24px;
+  border-radius:50%;background:var(--v);color:#fff;font-family:'Space Mono',monospace;
+  font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.15rem;}
+.step p{font-size:.85rem;color:#555;line-height:1.6;margin:0;}
+.step p strong{color:var(--ink);}
+
+/* ── SEP ── */
+.sep{height:2px;background:linear-gradient(90deg,transparent,rgba(124,58,237,.2),transparent);margin:2.5rem 0;}
+
+/* ── SIM CARD ── */
+.sim-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;margin-bottom:1.2rem;scroll-margin-top:2rem;
+  box-shadow:0 4px 20px rgba(124,58,237,.07);}
+.sim-header{padding:.8rem 1.2rem;display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--border);background:#faf7ff;}
+.sim-tag{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.12em;
+  text-transform:uppercase;padding:.25rem .7rem;border-radius:999px;}
+.sim-title{font-size:.88rem;font-weight:600;color:var(--ink);}
+.sim-canvas{padding:1rem 1rem .3rem;}
+canvas{display:block;width:100%;border-radius:8px;}
+.sim-clabel{font-family:'Space Mono',monospace;font-size:.56rem;color:#aaa;
+  text-align:right;padding:.2rem .9rem .4rem;letter-spacing:.1em;}
+
+/* ── CONTROLS ── */
+.sim-ctrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:.7rem;padding:1rem 1.2rem;border-top:1px solid var(--border);background:#f8f5ff;}
+.cgrp{display:flex;flex-direction:column;gap:.28rem;}
+.clb{font-family:'Space Mono',monospace;font-size:.56rem;letter-spacing:.09em;color:#aaa;text-transform:uppercase;}
+.cvl{font-family:'Space Mono',monospace;font-size:.76rem;font-weight:700;}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;border-radius:2px;
+  background:#e0d8f5;outline:none;cursor:pointer;margin-top:2px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;
+  border-radius:50%;cursor:pointer;transition:transform .15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3);}
+
+/* control themes */
+.cv-v input[type=range]{background:rgba(124,58,237,.25);}
+.cv-v input[type=range]::-webkit-slider-thumb{background:var(--v);}
+.cv-v .cvl{color:var(--v);}
+.cv-t{background:#f0fdfb;}.cv-t input[type=range]{background:rgba(45,212,191,.3);}
+.cv-t input[type=range]::-webkit-slider-thumb{background:var(--teald);}
+.cv-t .cvl{color:var(--teald);}
+.cv-r{background:#fff0f9;}.cv-r input[type=range]{background:rgba(244,114,182,.3);}
+.cv-r input[type=range]::-webkit-slider-thumb{background:var(--rose);}
+.cv-r .cvl{color:var(--rosed);}
+.cv-a{background:#fffbeb;}.cv-a input[type=range]{background:rgba(251,191,36,.3);}
+.cv-a input[type=range]::-webkit-slider-thumb{background:var(--ambd);}
+.cv-a .cvl{color:var(--ambd);}
+.cv-g{background:#ecfdf5;}.cv-g input[type=range]{background:rgba(52,211,153,.3);}
+.cv-g input[type=range]::-webkit-slider-thumb{background:var(--grnd);}
+.cv-g .cvl{color:var(--grnd);}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:.5rem;padding:.75rem 1.2rem .9rem;flex-wrap:wrap;}
+.btn{font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;
+  padding:.4rem 1rem;border-radius:7px;border:none;cursor:pointer;transition:all .18s;}
+.btn-v{background:var(--v);color:#fff;}.btn-v:hover{background:var(--vd);}
+.btn-t{background:var(--teald);color:#fff;}.btn-t:hover{background:#0f766e;}
+.btn-r{background:var(--rose);color:#fff;}.btn-r:hover{background:var(--rosed);}
+.btn-a{background:var(--ambd);color:#fff;}.btn-a:hover{background:#b45309;}
+.btn-g{background:var(--grnd);color:#fff;}.btn-g:hover{background:#047857;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:#888;font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:600;padding:.4rem 1rem;border-radius:7px;cursor:pointer;transition:all .18s;}
+.btn-ghost:hover{border-color:var(--v);color:var(--v);}
+
+/* ── PILLS ── */
+.pill-row{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1.2rem .9rem;}
+.pill{font-family:'Space Mono',monospace;font-size:.64rem;padding:.25rem .75rem;border-radius:999px;}
+.pill-v{background:rgba(124,58,237,.09);color:var(--v);border:1px solid rgba(124,58,237,.18);}
+.pill-t{background:rgba(45,212,191,.09);color:var(--teald);border:1px solid rgba(45,212,191,.2);}
+.pill-r{background:rgba(244,114,182,.09);color:var(--rosed);border:1px solid rgba(244,114,182,.2);}
+.pill-a{background:rgba(251,191,36,.09);color:var(--ambd);border:1px solid rgba(251,191,36,.2);}
+.pill-g{background:rgba(52,211,153,.09);color:var(--grnd);border:1px solid rgba(52,211,153,.2);}
+
+/* ── LEGEND ── */
+.lgd{display:flex;flex-wrap:wrap;gap:.9rem;padding:.55rem 1.2rem;border-top:1px solid var(--border);}
+.lgd-item{display:flex;align-items:center;gap:.35rem;font-size:.75rem;color:#666;}
+.lgd-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ── FORMULA TABLE SECTION ── */
+.formula-section{background:#12091f;padding:4rem 2rem;display:flex;flex-direction:column;align-items:center;}
+.formula-inner{max-width:960px;width:100%;}
+.formula-section h2{font-size:1.8rem;font-weight:700;color:#fff;margin-bottom:.5rem;}
+.formula-section .sub{color:rgba(255,255,255,.4);font-size:.85rem;margin-bottom:2.5rem;}
+.fcat{margin-bottom:2.2rem;}
+.fcat-title{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--vl);margin-bottom:.9rem;
+  padding-bottom:.5rem;border-bottom:1px solid rgba(255,255,255,.07);}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.7rem;}
+.fcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;
+  padding:1.1rem 1.3rem;transition:border-color .2s;}
+.fcard:hover{border-color:rgba(124,58,237,.4);}
+.fcard-name{color:rgba(255,255,255,.5);font-size:.75rem;margin-bottom:.45rem;font-weight:500;}
+.fcard-formula{font-family:'Space Mono',monospace;font-size:.84rem;
+  border-radius:6px;padding:.42rem .8rem;display:inline-block;margin-bottom:.45rem;}
+.ff-v{background:rgba(124,58,237,.2);color:var(--vl);}
+.ff-t{background:rgba(45,212,191,.15);color:var(--teal);}
+.ff-r{background:rgba(244,114,182,.15);color:var(--rose);}
+.ff-a{background:rgba(251,191,36,.15);color:var(--amb);}
+.ff-g{background:rgba(52,211,153,.15);color:var(--grn);}
+.ff-s{background:rgba(56,189,248,.15);color:#7dd3fc;}
+.fcard-desc{color:rgba(255,255,255,.35);font-size:.74rem;line-height:1.5;}
+.fcard-desc strong{color:rgba(255,255,255,.55);}
+
+/* ── VAR BADGES ── */
+.vbadges{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:1.5rem;border-top:1px solid rgba(255,255,255,.07);}
+.vb{font-family:'Space Mono',monospace;font-size:.63rem;padding:.25rem .7rem;
+  border-radius:6px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.4);background:rgba(255,255,255,.04);}
+
+/* ── FOOTER ── */
+footer{background:#12091f;color:rgba(255,255,255,.35);text-align:center;padding:3rem 2rem;font-size:.8rem;line-height:2;border-top:1px solid rgba(255,255,255,.06);}
+footer strong{color:rgba(255,255,255,.65);}
+.feq{font-family:'Space Mono',monospace;font-size:.65rem;color:rgba(255,255,255,.15);margin-top:.8rem;letter-spacing:.08em;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+.cover-content{animation:fadeUp .8s ease both;}
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══ -->
+<div class="cover">
+  <div class="cover-waves">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" style="width:100%;height:120px;position:absolute;bottom:0;left:0">
+      <path d="M0,60 C360,0 720,120 1080,60 C1260,30 1380,70 1440,60 L1440,120 L0,120Z" fill="rgba(99,102,241,.1)"/>
+      <path d="M0,80 C240,30 600,110 960,70 C1200,45 1380,85 1440,80 L1440,120 L0,120Z" fill="rgba(45,212,191,.07)"/>
+    </svg>
+  </div>
+  <div class="cover-content">
+    <div class="cover-badge">✦ FÍSICA · ONDAS MECÁNICAS ✦</div>
+    <h1>Movimiento<br><span>Ondulatorio</span></h1>
+    <p class="cover-sub">Cuadernillo interactivo de teoría, simulaciones y fórmulas</p>
+    <div class="authors-card">
+      <div class="alabel">✦ Integrantes</div>
+      <div class="arow"><div class="adot" style="background:#818cf8"></div>Mariana Alzate</div>
+      <div class="arow"><div class="adot" style="background:#2dd4bf"></div>Manuela Foronda</div>
+      <div class="arow"><div class="adot" style="background:#f472b6"></div>Camila Marín</div>
+      <div class="arow"><div class="adot" style="background:#fbbf24"></div>Eddier Bohórquez</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOC ══ -->
+<div class="toc">
+  <div class="toc-in">
+    <div class="section-tag">✦ Contenido</div>
+    <h2>Tabla de contenido</h2>
+    <div class="toc-grid">
+      <a class="tc" href="#t1"><div class="tc-num">TEORÍA 01</div><div class="tc-title">¿Qué es una onda?</div><div class="tc-sub">Concepto, tipos y ecuación</div></a>
+      <a class="tc" href="#s1"><div class="tc-num">SIM 01</div><div class="tc-title">Onda Viajera</div><div class="tc-sub">Simulación interactiva</div></a>
+      <a class="tc" href="#t2"><div class="tc-num">TEORÍA 02</div><div class="tc-title">Propiedades de ondas</div><div class="tc-sub">A, λ, f, v, T, energía</div></a>
+      <a class="tc" href="#s2"><div class="tc-num">SIM 02</div><div class="tc-title">Onda Estacionaria</div><div class="tc-sub">Nodos y armónicos</div></a>
+      <a class="tc" href="#t3"><div class="tc-num">TEORÍA 03</div><div class="tc-title">Ondas estacionarias</div><div class="tc-sub">Nodos, antinodos, resonancia</div></a>
+      <a class="tc" href="#s3"><div class="tc-num">SIM 03</div><div class="tc-title">Superposición</div><div class="tc-sub">Interferencia constructiva/destructiva</div></a>
+      <a class="tc" href="#t4"><div class="tc-num">TEORÍA 04</div><div class="tc-title">Armónicos de Mersenne</div><div class="tc-sub">Serie armónica y aplicaciones</div></a>
+      <a class="tc" href="#s4"><div class="tc-num">SIM 04</div><div class="tc-title">Velocidad vs Tensión</div><div class="tc-sub">v = √(T/μ) en acción</div></a>
+      <a class="tc" href="#s5"><div class="tc-num">SIM 05</div><div class="tc-title">🎸 Guitarra</div><div class="tc-sub">Física de instrumentos</div></a>
+      <a class="tc" href="#formulas" style="border-color:rgba(251,191,36,.25)"><div class="tc-num" style="color:var(--amb)">ANEXO</div><div class="tc-title">Tabla de Fórmulas</div><div class="tc-sub">28 fórmulas, 6 categorías</div></a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+<!-- ━━━━━ TEORÍA 01 ━━━━━ -->
+<div id="t1">
+<div class="sec-header" data-n="01" style="background:linear-gradient(135deg,#1e1060,#312e81)">
+  <div class="section-tag">TEORÍA 01</div>
+  <h3>¿Qué es una onda en una cuerda tensa?</h3>
+  <p>Perturbación mecánica que transporta energía sin desplazamiento permanente de materia.</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(99,102,241,.15)">🌊</span>Definición y concepto fundamental</h4>
+  <p>Una <strong>onda en una cuerda tensa</strong> es una perturbación mecánica que se propaga transportando energía de un punto a otro, <em>sin que las partículas del medio se desplacen permanentemente</em> de su posición de equilibrio. La materia oscila; la energía avanza.</p>
+  <p>Al pulsar una cuerda de guitarra, la perturbación viaja hasta los extremos fijos (puente y clavija), donde se <strong>refleja</strong> con inversión de fase. La superposición de onda original y reflejada origina las ondas estacionarias.</p>
+  <div class="hbox hb-v"><strong>✦ Ecuación diferencial de onda</strong>La ecuación de onda se deriva de la Segunda Ley de Newton aplicada a un elemento infinitesimal de cuerda: <strong>∂²y/∂t² = v²·(∂²y/∂x²)</strong>. Describe cualquier onda mecánica unidimensional.</div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(45,212,191,.15)">📐</span>Tipos de ondas en cuerdas</h4>
+  <div class="mgrid">
+    <div class="mcard mc-v"><h5>Transversal</h5><p>Partículas vibran <em>perpendicular</em> a la propagación. Forman crestas y valles. Tipo principal en cuerdas tensas.</p></div>
+    <div class="mcard mc-t"><h5>Estacionaria</h5><p>Superposición de dos ondas iguales en sentidos opuestos. Produce nodos (reposo) y antinodos (máximo).</p></div>
+    <div class="mcard mc-r"><h5>Longitudinal</h5><p>Partículas vibran paralelas a la propagación. Se forman compresiones y rarefacciones. Teórica en cuerdas.</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(251,191,36,.15)">📝</span>Ecuación de onda y sus componentes</h4>
+  <div class="chips"><span class="chip ch-v">y(x,t) = A · cos(kx − ωt)</span></div>
+  <div class="mgrid">
+    <div class="mcard mc-v"><h5>A — Amplitud</h5><p>Desplazamiento máximo (m). Energía ∝ A². Mayor amplitud = mayor energía.</p></div>
+    <div class="mcard mc-t"><h5>k — Número de onda</h5><p>k = 2π/λ (rad/m). Ciclos espaciales por metro de cuerda.</p></div>
+    <div class="mcard mc-r"><h5>ω — Frec. angular</h5><p>ω = 2πf (rad/s). Relaciona f con un ciclo completo de 2π rad.</p></div>
+    <div class="mcard mc-a"><h5>v — Velocidad</h5><p>v = ω/k = λ·f (m/s). Rapidez de propagación de la perturbación.</p></div>
+    <div class="mcard mc-g"><h5>vₜₘₐₓ — Vel. transv.</h5><p>vₜₘₐₓ = A·ω. Velocidad máxima de una partícula (≠ velocidad de onda).</p></div>
+    <div class="mcard mc-s"><h5>φ — Fase inicial</h5><p>Desplazamiento de fase al tiempo t=0. Determina la posición inicial de la onda.</p></div>
+  </div>
+  <div class="hbox hb-r"><strong>💡 Velocidad transversal vs velocidad de propagación</strong>No confundir: <strong>v = λ·f</strong> es la velocidad con que la perturbación avanza por la cuerda. <strong>vₜ = A·ω·sen(kx−ωt)</strong> es la velocidad con que una partícula específica oscila perpendicularmente.</div>
+</div>
+</div><!-- /t1 -->
+
+<!-- ━━━━━ SIM 01 ━━━━━ -->
+<div id="s1" style="scroll-margin-top:2rem">
+<div class="sim-wrap">
+  <div class="sim-header">
+    <span class="sim-tag" style="background:rgba(99,102,241,.15);color:var(--v)">SIM 01</span>
+    <span class="sim-title">Onda Viajera Transversal</span>
+  </div>
+  <div class="sim-canvas"><canvas id="c1" height="200"></canvas></div>
+  <div class="sim-clabel">ONDA VIAJERA · Punto rosa = partícula real de la cuerda</div>
+  <div class="sim-ctrl cv-v">
+    <div class="cgrp"><span class="clb">Amplitud A</span><input type="range" id="a1a" min="10" max="75" value="48"><span class="cvl" id="v1a">48 px</span></div>
+    <div class="cgrp"><span class="clb">Frecuencia f</span><input type="range" id="a1f" min="1" max="8" value="2" step="0.5"><span class="cvl" id="v1f">2.0 Hz</span></div>
+    <div class="cgrp"><span class="clb">Velocidad</span><input type="range" id="a1s" min="0.5" max="5" value="2" step="0.25"><span class="cvl" id="v1s">2.00</span></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-v" id="b1">⏸ Pausar</button><button class="btn btn-ghost" onclick="rst(1)">↺ Reiniciar</button></div>
+  <div class="pill-row"><span class="pill pill-v" id="p1l">λ=—</span><span class="pill pill-v" id="p1t">T=—</span><span class="pill pill-v" id="p1v">v=—</span></div>
+</div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ━━━━━ TEORÍA 02 ━━━━━ -->
+<div id="t2">
+<div class="sec-header" data-n="02" style="background:linear-gradient(135deg,#064e3b,#065f46)">
+  <div class="section-tag" style="color:var(--teal)">TEORÍA 02</div>
+  <h3>Propiedades fundamentales de las ondas</h3>
+  <p>Cuatro magnitudes físicas definen completamente cualquier onda y se relacionan con ecuaciones simples.</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(45,212,191,.15)">📏</span>Las cuatro magnitudes clave</h4>
+  <div class="mgrid">
+    <div class="mcard mc-v"><h5>Amplitud A (m)</h5><p>Desplazamiento máximo desde el equilibrio. Determina la <strong>energía</strong>: E ∝ A². Sonido más fuerte = mayor amplitud.</p></div>
+    <div class="mcard mc-t"><h5>Long. de onda λ (m)</h5><p>Distancia cresta a cresta. <strong>λ = v/f</strong>. A mayor frecuencia, menor longitud de onda.</p></div>
+    <div class="mcard mc-r"><h5>Frecuencia f (Hz)</h5><p>Ciclos por segundo. Su inverso es el período: <strong>T = 1/f</strong>. Determina el tono musical.</p></div>
+    <div class="mcard mc-a"><h5>Velocidad v (m/s)</h5><p>Rapidez de propagación. Depende del medio, no de la fuente. <strong>v = λ·f</strong>.</p></div>
+  </div>
+  <div class="chips">
+    <span class="chip ch-v">v = λ · f</span>
+    <span class="chip ch-t">T = 1 / f</span>
+    <span class="chip ch-r">λ = v / f</span>
+    <span class="chip ch-a">ω = 2π·f</span>
+    <span class="chip ch-g">k = 2π/λ</span>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(99,102,241,.15)">⚡</span>Velocidad de propagación: v = √(T/μ)</h4>
+  <p>La velocidad de una onda transversal en una cuerda tensa <strong>no depende de la frecuencia ni la amplitud</strong>, solo de las propiedades físicas del medio:</p>
+  <div class="chips"><span class="chip ch-v">v = √(T / μ)</span></div>
+  <div class="mgrid">
+    <div class="mcard mc-v"><h5>T — Tensión (N)</h5><p>Fuerza de estiramiento. Mayor tensión → mayor velocidad. Las clavijas de la guitarra ajustan T.</p></div>
+    <div class="mcard mc-t"><h5>μ — Densidad lineal (kg/m)</h5><p>Masa por unidad de longitud (μ = m/L). Mayor μ → menor velocidad → nota más grave.</p></div>
+    <div class="mcard mc-a"><h5>Proporcionalidades</h5><p>v ∝ √T (doble tensión → v × √2). v ∝ 1/√μ (cuádruple densidad → v ÷ 2).</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(251,191,36,.15)">⚡</span>Energía y Potencia de la onda</h4>
+  <p>La energía mecánica de la onda tiene dos partes iguales: energía cinética (movimiento de partículas) y energía potencial elástica. Ambas suman la energía total.</p>
+  <div class="chips">
+    <span class="chip ch-a">E = ½·μ·A²·ω²·λ</span>
+    <span class="chip ch-g">P = ½·μ·A²·ω²·v</span>
+  </div>
+  <div class="mgrid">
+    <div class="mcard mc-a"><h5>Energía E (J)</h5><p>Proporcional a A² y a ω² (f²). Duplicar amplitud → 4× energía.</p></div>
+    <div class="mcard mc-g"><h5>Potencia P (W)</h5><p>Energía por segundo. Duplicar f → 4× potencia. La P depende de A², f² y v.</p></div>
+  </div>
+  <div class="hbox hb-t"><strong>📊 Tabla comparativa de propiedades</strong>
+    <table class="dtable" style="margin:.5rem 0 0">
+      <thead><tr><th>Propiedad</th><th>Símbolo</th><th>Unidad</th><th>Efecto al aumentar</th></tr></thead>
+      <tbody>
+        <tr><td>Amplitud</td><td>A</td><td>m</td><td>Mayor energía y potencia (×4 si ×2A)</td></tr>
+        <tr><td>Frecuencia</td><td>f</td><td>Hz</td><td>Tono más agudo; mayor energía</td></tr>
+        <tr><td>Tensión</td><td>T</td><td>N</td><td>Mayor velocidad y frecuencia</td></tr>
+        <tr><td>Dens. lineal</td><td>μ</td><td>kg/m</td><td>Menor velocidad → notas más graves</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div><!-- /t2 -->
+
+<!-- ━━━━━ SIM 02 ━━━━━ -->
+<div id="s2" style="scroll-margin-top:2rem">
+<div class="sim-wrap">
+  <div class="sim-header">
+    <span class="sim-tag" style="background:rgba(45,212,191,.15);color:var(--teal)">SIM 02</span>
+    <span class="sim-title">Onda Estacionaria & Armónicos</span>
+  </div>
+  <div class="sim-canvas"><canvas id="c2" height="220"></canvas></div>
+  <div class="sim-clabel">ONDA ESTACIONARIA · N = nodo · A = antinodo</div>
+  <div class="lgd">
+    <div class="lgd-item"><div class="lgd-dot" style="background:var(--v)"></div>Onda resultante</div>
+    <div class="lgd-item"><div class="lgd-dot" style="background:var(--teal)"></div>Nodos (reposo)</div>
+    <div class="lgd-item"><div class="lgd-dot" style="background:var(--rose)"></div>Antinodos (máximo)</div>
+    <div class="lgd-item"><div class="lgd-dot" style="background:rgba(167,139,250,.4)"></div>Ondas viajeras</div>
+  </div>
+  <div class="sim-ctrl cv-t">
+    <div class="cgrp"><span class="clb">Armónico n</span><input type="range" id="a2n" min="1" max="6" value="1" step="1"><span class="cvl" id="v2n">n=1 Fundamental</span></div>
+    <div class="cgrp"><span class="clb">Amplitud</span><input type="range" id="a2a" min="10" max="72" value="52"><span class="cvl" id="v2a">52 px</span></div>
+    <div class="cgrp"><span class="clb">Velocidad</span><input type="range" id="a2s" min="0.5" max="4" value="1.5" step="0.25"><span class="cvl" id="v2s">1.50</span></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-t" id="b2">⏸ Pausar</button><button class="btn btn-ghost" onclick="rst(2)">↺ Reiniciar</button></div>
+  <div class="pill-row"><span class="pill pill-t" id="p2n">Nodos:—</span><span class="pill pill-t" id="p2a">Antinodos:—</span><span class="pill pill-t" id="p2f">fₙ=n·f₁</span><span class="pill pill-t" id="p2l">λₙ=2L/n</span></div>
+</div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ━━━━━ TEORÍA 03 ━━━━━ -->
+<div id="t3">
+<div class="sec-header" data-n="03" style="background:linear-gradient(135deg,#4a0520,#831843)">
+  <div class="section-tag" style="color:var(--rose)">TEORÍA 03</div>
+  <h3>Ondas estacionarias: nodos y antinodos</h3>
+  <p>Cuando dos ondas iguales viajan en sentidos opuestos, el patrón resultante no se desplaza.</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(244,114,182,.15)">🔀</span>Formación y ecuación</h4>
+  <p>Cuando una onda viajera alcanza el extremo fijo, se <strong>refleja invirtiendo su fase</strong> (cambio de 180°). La superposición de onda incidente + reflejada produce:</p>
+  <div class="chips"><span class="chip ch-r">y(x,t) = 2A · sen(kx) · cos(ωt)</span></div>
+  <p>La ecuación es el <em>producto</em> de una función de posición y una de tiempo: el patrón <strong>no se mueve en el espacio</strong>; cada punto oscila en su lugar con amplitud que depende de su posición x. Por eso se llama "estacionaria".</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(45,212,191,.15)">📍</span>Nodos, antinodos y distancias clave</h4>
+  <div class="mgrid">
+    <div class="mcard mc-t"><h5>🔵 Nodos (N)</h5><p>Amplitud siempre cero. La cuerda no se mueve. Los extremos fijos son siempre nodos. Posición: x = n·λ/2</p></div>
+    <div class="mcard mc-r"><h5>🔴 Antinodos / Vientres</h5><p>Amplitud máxima (2A). Entre dos nodos consecutivos, a λ/4 de cada nodo. Posición: x = (2n+1)·λ/4</p></div>
+    <div class="mcard mc-v"><h5>Armónico n</h5><p>Genera <strong>n+1 nodos</strong> (incluyendo extremos) y <strong>n antinodos</strong>.</p></div>
+  </div>
+  <div class="chips">
+    <span class="chip ch-t">N — N = λ/2</span>
+    <span class="chip ch-r">N — A = λ/4</span>
+    <span class="chip ch-v">L = n · λ/2</span>
+    <span class="chip ch-a">λₙ = 2L/n</span>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(99,102,241,.15)">🔁</span>Reflexión y tipos de extremo</h4>
+  <div class="mgrid">
+    <div class="mcard mc-v"><h5>Extremo Fijo</h5><p>Reflexión con <em>inversión de fase</em> (180°). El nodo queda en el extremo. Caso de trastes y puente de guitarra.</p></div>
+    <div class="mcard mc-t"><h5>Extremo Libre</h5><p>Reflexión <em>sin inversión de fase</em>. El extremo se convierte en antinodo. Ocurre en tubos abiertos de viento.</p></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p><strong>Onda incidente</strong> viaja hacia el extremo fijo.</p></div>
+    <div class="step"><p>Al reflejarse, <strong>invierte su signo</strong> (cambio de fase de π rad = 180°).</p></div>
+    <div class="step"><p>La <strong>superposición</strong> de incidente + reflejada forma el patrón estacionario.</p></div>
+    <div class="step"><p>Solo las <strong>frecuencias de resonancia</strong> (fₙ = n·f₁) producen patrones estables.</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(74,222,128,.15)">🌍</span>Aplicaciones reales de las ondas estacionarias</h4>
+  <div class="mgrid">
+    <div class="mcard mc-g"><h5>Instrumentos de cuerda</h5><p>Guitarras, violines, pianos. Las cuerdas vibran en sus modos naturales generando las notas musicales.</p></div>
+    <div class="mcard mc-v"><h5>Antenas de radio</h5><p>Se diseñan para resonar a frecuencias específicas. La longitud de la antena = λ/4 o λ/2 según el diseño.</p></div>
+    <div class="mcard mc-t"><h5>Cavidades láser</h5><p>La luz se refleja entre dos espejos formando ondas estacionarias electromagnéticas que amplifican el haz.</p></div>
+    <div class="mcard mc-r"><h5>Edificios y sismos</h5><p>Los edificios tienen frecuencias de resonancia. Si un sismo coincide con ellas, la vibración se amplifica.</p></div>
+  </div>
+</div>
+</div><!-- /t3 -->
+
+<!-- ━━━━━ SIM 03 ━━━━━ -->
+<div id="s3" style="scroll-margin-top:2rem">
+<div class="sim-wrap">
+  <div class="sim-header">
+    <span class="sim-tag" style="background:rgba(244,114,182,.15);color:var(--rose)">SIM 03</span>
+    <span class="sim-title">Superposición de Dos Ondas</span>
+  </div>
+  <div class="sim-canvas"><canvas id="c3" height="290"></canvas></div>
+  <div class="sim-clabel">SUPERPOSICIÓN · Onda 1 + Onda 2 = Resultante (abajo)</div>
+  <div class="sim-ctrl cv-r">
+    <div class="cgrp"><span class="clb">Amplitud Onda 1</span><input type="range" id="a3a" min="10" max="55" value="38"><span class="cvl" id="v3a">38 px</span></div>
+    <div class="cgrp"><span class="clb">Amplitud Onda 2</span><input type="range" id="a3b" min="10" max="55" value="28"><span class="cvl" id="v3b">28 px</span></div>
+    <div class="cgrp"><span class="clb">Diferencia de fase φ</span><input type="range" id="a3p" min="0" max="360" value="0" step="15"><span class="cvl" id="v3p">φ=0°</span></div>
+    <div class="cgrp"><span class="clb">Frec. Onda 2 ×</span><input type="range" id="a3f" min="0.5" max="3" value="1" step="0.5"><span class="cvl" id="v3f">×1.0</span></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-r" id="b3">⏸ Pausar</button><button class="btn btn-ghost" onclick="rst(3)">↺ Reiniciar</button></div>
+  <div class="pill-row"><span class="pill pill-r" id="p3t">Interferencia: —</span></div>
+</div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ━━━━━ TEORÍA 04 ━━━━━ -->
+<div id="t4">
+<div class="sec-header" data-n="04" style="background:linear-gradient(135deg,#451a03,#78350f)">
+  <div class="section-tag" style="color:var(--amb)">TEORÍA 04</div>
+  <h3>Armónicos y Leyes de Mersenne</h3>
+  <p>Una cuerda solo vibra con una serie discreta de frecuencias naturales: los armónicos.</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(251,191,36,.15)">🎵</span>Fórmula general de armónicos</h4>
+  <p>Combinando la condición de resonancia L = n·λ/2, con v = √(T/μ) y v = λ·f, se obtiene:</p>
+  <div class="chips">
+    <span class="chip ch-a">fₙ = (n/2L) · √(T/μ) = n · f₁</span>
+  </div>
+  <div class="chips">
+    <span class="chip ch-a">f₁ = (1/2L)·√(T/μ)</span>
+    <span class="chip ch-v">f₂ = 2·f₁</span>
+    <span class="chip ch-t">f₃ = 3·f₁</span>
+    <span class="chip ch-r">fₙ = n·f₁</span>
+  </div>
+  <div class="hbox hb-a"><strong>🎵 Serie armónica</strong>El primer armónico (n=1) se llama <strong>frecuencia fundamental f₁</strong> y es la más baja posible. Todos los demás son múltiplos enteros: f₂ = 2f₁ (una octava arriba), f₃ = 3f₁, etc. En una guitarra pulsada, todos se generan simultáneamente.</div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(99,102,241,.15)">📋</span>Tabla de los primeros armónicos</h4>
+  <table class="dtable">
+    <thead><tr><th>n</th><th>Nombre</th><th>λₙ</th><th>fₙ</th><th>Nodos</th><th>Antinodos</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Fundamental</td><td>2L</td><td>f₁</td><td>2</td><td>1</td></tr>
+      <tr><td>2</td><td>2° armónico</td><td>L</td><td>2·f₁</td><td>3</td><td>2</td></tr>
+      <tr><td>3</td><td>3° armónico</td><td>2L/3</td><td>3·f₁</td><td>4</td><td>3</td></tr>
+      <tr><td>4</td><td>4° armónico</td><td>L/2</td><td>4·f₁</td><td>5</td><td>4</td></tr>
+      <tr><td>5</td><td>5° armónico</td><td>2L/5</td><td>5·f₁</td><td>6</td><td>5</td></tr>
+      <tr><td>n</td><td>n° armónico</td><td>2L/n</td><td>n·f₁</td><td>n+1</td><td>n</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(74,222,128,.15)">📜</span>Leyes de Mersenne y aplicaciones</h4>
+  <div class="mgrid">
+    <div class="mcard mc-g"><h5>1ª — Longitud</h5><p>f ∝ 1/L. Mayor longitud → nota más grave. Pisar un traste acorta L → sube la nota.</p></div>
+    <div class="mcard mc-g"><h5>2ª — Tensión</h5><p>f ∝ √T. Mayor tensión → nota más aguda. Las clavijas afinar girando y cambiando T.</p></div>
+    <div class="mcard mc-g"><h5>3ª — Masa lineal</h5><p>f ∝ 1/√μ. Cuerda más gruesa (mayor μ) → nota más grave. La 6ª es la más gruesa.</p></div>
+  </div>
+  <table class="dtable" style="margin-top:.5rem">
+    <thead><tr><th>Instrumento</th><th>Parámetro</th><th>Efecto</th></tr></thead>
+    <tbody>
+      <tr><td>Guitarra</td><td>Trastes (L)</td><td>Acortar L → nota más aguda</td></tr>
+      <tr><td>Guitarra</td><td>Clavijas (T)</td><td>Afinar: sube o baja la nota</td></tr>
+      <tr><td>Piano</td><td>Longitud de cuerda</td><td>Cuerdas más largas → graves</td></tr>
+      <tr><td>Violín</td><td>Posición del dedo (L)</td><td>Cambio continuo de tono</td></tr>
+      <tr><td>Bajo</td><td>Densidad lineal (μ)</td><td>Cuerdas gruesas → muy graves</td></tr>
+    </tbody>
+  </table>
+  <div class="hbox hb-g"><strong>🎸 La escala musical y los trastes</strong>En la escala temperada occidental, cada semitono multiplica la frecuencia por <strong>2^(1/12) ≈ 1.0595</strong>. Una octava completa duplica la frecuencia (×2). Los 12 trastes de la primera octava de guitarra son posicionados según esta razón geométrica exacta.</div>
+</div>
+</div><!-- /t4 -->
+
+<!-- ━━━━━ SIM 04 ━━━━━ -->
+<div id="s4" style="scroll-margin-top:2rem">
+<div class="sim-wrap">
+  <div class="sim-header">
+    <span class="sim-tag" style="background:rgba(251,191,36,.15);color:var(--amb)">SIM 04</span>
+    <span class="sim-title">Velocidad vs. Tensión de la Cuerda</span>
+  </div>
+  <div class="sim-canvas"><canvas id="c4" height="230"></canvas></div>
+  <div class="sim-clabel">v = √(T/μ) · La barra superior muestra la velocidad calculada en tiempo real</div>
+  <div class="sim-ctrl cv-a">
+    <div class="cgrp"><span class="clb">Tensión T (N)</span><input type="range" id="a4T" min="1" max="10" value="4" step="0.5"><span class="cvl" id="v4T">T=4 N</span></div>
+    <div class="cgrp"><span class="clb">Densidad μ (kg/m)</span><input type="range" id="a4m" min="0.1" max="3" value="1" step="0.1"><span class="cvl" id="v4m">μ=1.0</span></div>
+    <div class="cgrp"><span class="clb">Amplitud</span><input type="range" id="a4a" min="10" max="65" value="38"><span class="cvl" id="v4a">38 px</span></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-a" id="b4">⏸ Pausar</button><button class="btn btn-ghost" onclick="rst(4)">↺ Reiniciar</button></div>
+  <div class="pill-row"><span class="pill pill-a" id="p4v">v=— m/s</span><span class="pill pill-a" id="p4f">f₁=— Hz</span><span class="pill pill-a" id="p4e">E ∝ A²</span></div>
+</div>
+</div>
+
+<div class="sep"></div>
+
+<!-- ━━━━━ SIM 05: GUITARRA ━━━━━ -->
+<div id="s5">
+<div class="sec-header" data-n="S5" style="background:linear-gradient(135deg,#052e16,#064e3b)">
+  <div class="section-tag" style="color:var(--grn)">SIMULACIÓN 05</div>
+  <h3>🎸 Guitarra Interactiva</h3>
+  <p>Toca cuerdas reales, cambia de traste y observa la física de las ondas estacionarias en instrumentos.</p>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(74,222,128,.15)">🎸</span>La física detrás de la guitarra</h4>
+  <p>El sonido de la guitarra resulta de la <strong>vibración transversal</strong> de cuerdas tensas fijas en sus extremos. Al pulsar la cuerda se genera una onda estacionaria: la <strong>frecuencia fundamental</strong> determina la nota, y los <strong>armónicos</strong> simultáneos determinan el timbre.</p>
+  <div class="chips"><span class="chip ch-g">f₁ = (1/2L) · √(T/μ)</span><span class="chip ch-g">Lₙ = L₀ · 2^(−n/12)</span></div>
+  <div class="mgrid">
+    <div class="mcard mc-g"><h5>Longitud L</h5><p>Pisar un traste acorta L. Cada traste = un semitono. Traste 12 → L₀/2 → una octava arriba.</p></div>
+    <div class="mcard mc-g"><h5>Tensión T</h5><p>Las clavijas ajustan T. Afinar = cambiar la frecuencia fundamental ajustando la tensión.</p></div>
+    <div class="mcard mc-g"><h5>Masa μ</h5><p>La 6ª cuerda es la más gruesa (mayor μ) → nota más grave. La 1ª es la más delgada.</p></div>
+    <div class="mcard mc-s"><h5>Timbre</h5><p>La mezcla de armónicos da el timbre. Pulsar cerca del puente = más agudos (brillante). Al centro = más fundamental (cálido).</p></div>
+  </div>
+</div>
+
+<div class="card">
+  <h4><span class="card-icon" style="background:rgba(56,189,248,.15)">🎵</span>Las 6 cuerdas — Afinación estándar EADGBE</h4>
+  <table class="dtable">
+    <thead><tr><th>Cuerda</th><th>Nota</th><th>Frecuencia</th><th>Grosor relativo</th></tr></thead>
+    <tbody>
+      <tr><td>1ª (Mi agudo)</td><td>E4</td><td>329.63 Hz</td><td>Más delgada</td></tr>
+      <tr><td>2ª (Si)</td><td>B3</td><td>246.94 Hz</td><td>Delgada</td></tr>
+      <tr><td>3ª (Sol)</td><td>G3</td><td>196.00 Hz</td><td>Media</td></tr>
+      <tr><td>4ª (Re)</td><td>D3</td><td>146.83 Hz</td><td>Media-gruesa</td></tr>
+      <tr><td>5ª (La)</td><td>A2</td><td>110.00 Hz</td><td>Gruesa</td></tr>
+      <tr><td>6ª (Mi grave)</td><td>E2</td><td>82.41 Hz</td><td>Más gruesa</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="sim-wrap" style="padding:0;overflow:hidden;border-radius:12px;min-height:700px;">
+  <iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;es&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;Ondas Estacionarias en Guitarra Clásica&lt;/title&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&amp;family=Source+Code+Pro:wght@400;600&amp;family=Lato:wght@300;400;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root {
+  --bg: #0a0e1a;
+  --bg2: #111827;
+  --bg3: #1a2235;
+  --card: #161d2e;
+  --border: #2a3550;
+  --accent: #f5a623;
+  --accent2: #e05c2a;
+  --teal: #00d4aa;
+  --blue: #4a9eff;
+  --text: #e8eaf0;
+  --text2: #9aa5b8;
+  --node-color: #ff4757;
+  --antinode-color: #ffd700;
+  --wave-color: #00d4aa;
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.light-mode {
+  --bg: #f0f4ff;
+  --bg2: #e8edf8;
+  --bg3: #dce3f5;
+  --card: #ffffff;
+  --border: #c5cfe8;
+  --text: #1a2235;
+  --text2: #4a5568;
+  --shadow: 0 8px 32px rgba(0,0,100,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: &#x27;Lato&#x27;, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  transition: background 0.4s, color 0.4s;
+  overflow-x: hidden;
+}
+/* ZOOM WRAPPER */
+#zoom-wrapper {
+  transform-origin: top center;
+  transition: transform 0.25s ease;
+}
+/* HEADER */
+header {
+  background: linear-gradient(135deg, #0d1526 0%, #1a2740 50%, #0d1526 100%);
+  border-bottom: 2px solid var(--accent);
+  padding: 18px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.light-mode header { background: linear-gradient(135deg,#d4e0f7,#eaf0ff,#d4e0f7); }
+header h1 {
+  font-family: &#x27;Playfair Display&#x27;, serif;
+  font-size: 1.35rem;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(245,166,35,0.4);
+}
+.header-controls { display: flex; gap: 10px; align-items: center; }
+.btn-icon {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  transition: all 0.2s;
+}
+.btn-icon:hover { background: var(--accent); color: #000; transform: scale(1.1); }
+/* MAIN LAYOUT */
+.main-container {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+/* SIMULATION PANEL */
+.sim-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.panel-title {
+  font-family: &#x27;Playfair Display&#x27;, serif;
+  color: var(--accent);
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+/* GUITAR CANVAS */
+#guitarCanvas {
+  width: 100%;
+  height: 420px;
+  border-radius: 12px;
+  
+  display: block;
+  cursor: crosshair;
+  border: 1px solid var(--border);
+}
+
+/* WAVE CANVAS */
+#waveCanvas {
+  width: 100%;
+  height: 160px;
+  border-radius: 12px;
+  background: var(--bg2);
+  display: block;
+  margin-top: 14px;
+  border: 1px solid var(--border);
+}
+/* CONTROLS */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+.control-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.control-card label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 6px;
+}
+.control-card .value-display {
+  font-family: &#x27;Source Code Pro&#x27;, monospace;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--teal);
+}
+.control-card .unit { font-size: 0.75rem; color: var(--text2); }
+input[type=range] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: var(--accent);
+  height: 4px;
+}
+/* FORMULA BOX */
+.formula-box {
+  background: var(--bg3);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px;
+  margin-top: 14px;
+  font-family: &#x27;Source Code Pro&#x27;, monospace;
+  font-size: 0.85rem;
+  color: var(--teal);
+  line-height: 1.8;
+}
+.formula-box .highlight { color: var(--accent); font-weight: 600; }
+/* LEGEND */
+.legend { display: flex; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text2); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+/* RIGHT PANEL */
+.right-panel { display: flex; flex-direction: column; gap: 16px; }
+/* INFO PANEL */
+.info-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+/* ACTION BUTTONS */
+.action-buttons { display: flex; flex-direction: column; gap: 10px; }
+.btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-family: &#x27;Lato&#x27;, sans-serif;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.2s;
+  width: 100%;
+  justify-content: center;
+}
+.btn:hover { background: var(--accent); color: #000; border-color: var(--accent); transform: translateY(-1px); }
+.btn.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+.btn.primary:hover { background: var(--accent2); }
+/* CHATBOT */
+.chatbot-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+}
+.chat-header {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  padding: 14px 18px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #000;
+  display: flex; align-items: center; gap: 8px;
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 180px;
+  max-height: 300px;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: var(--bg2); }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 0.82rem; line-height: 1.5; }
+.msg.bot { background: var(--bg3); border: 1px solid var(--border); align-self: flex-start; color: var(--text); border-bottom-left-radius: 4px; }
+.msg.user { background: var(--accent); color: #000; align-self: flex-end; font-weight: 600; border-bottom-right-radius: 4px; }
+.msg.typing { display: flex; gap: 5px; align-items: center; }
+.typing-dot { width: 7px; height: 7px; background: var(--text2); border-radius: 50%; animation: bounce 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+.chat-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-family: &#x27;Lato&#x27;, sans-serif;
+  outline: none;
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-send {
+  background: var(--accent);
+  border: none;
+  color: #000;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+.chat-send:hover { background: var(--accent2); }
+/* QUICK QUESTIONS */
+.quick-qs { padding: 8px 14px; background: var(--bg3); border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-q {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quick-q:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+/* STRING SELECTOR */
+.string-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.string-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition: all 0.2s;
+}
+.string-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+/* POSTITS */
+.postit-container {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 200;
+  max-width: 260px;
+}
+.postit {
+  background: linear-gradient(135deg, #ffe066, #ffd11a);
+  color: #1a1a00;
+  padding: 14px;
+  border-radius: 4px 14px 14px 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.4), -1px -1px 0 rgba(0,0,0,0.1);
+  position: relative;
+  animation: slideIn 0.4s ease;
+  max-width: 260px;
+}
+.postit::before {
+  content: &#x27;&#x27;;
+  position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 0;
+  border-style: solid;
+  border-width: 16px 0 0 16px;
+  border-color: transparent transparent transparent #cca800;
+}
+.postit-close {
+  position: absolute;
+  top: 6px; right: 10px;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.5;
+}
+.postit-close:hover { opacity: 1; }
+.postit-title { font-weight: 800; margin-bottom: 4px; font-size: 0.82rem; }
+@keyframes slideIn { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 600px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+.modal-box h2 { font-family: &#x27;Playfair Display&#x27;, serif; color: var(--accent); margin-bottom: 16px; font-size: 1.4rem; }
+.modal-box p { color: var(--text2); line-height: 1.7; margin-bottom: 12px; font-size: 0.88rem; }
+.modal-box .formula { background: var(--bg3); padding: 12px; border-radius: 8px; font-family: &#x27;Source Code Pro&#x27;, monospace; color: var(--teal); margin: 10px 0; }
+.modal-close { position: absolute; top: 20px; right: 24px; cursor: pointer; font-size: 1.4rem; color: var(--text2); }
+.modal-close:hover { color: var(--accent); }
+/* INFO TABLE */
+.info-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.82rem; }
+.info-table th { background: var(--bg3); color: var(--accent); padding: 8px 12px; text-align: left; }
+.info-table td { padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text2); }
+.info-table tr:hover td { background: var(--bg3); }
+/* SCREENSHOT FLASH */
+.screenshot-flash {
+  position: fixed; inset: 0;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 500;
+}
+.screenshot-flash.flash { animation: flashAnim 0.4s ease; }
+@keyframes flashAnim { 0%{opacity:0} 30%{opacity:0.8} 100%{opacity:0} }
+/* TOOLTIP */
+.tooltip {
+  position: relative;
+}
+.tooltip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 50;
+}
+.tooltip:hover::after { opacity: 1; }
+/* ZOOM CONTROLS */
+.zoom-controls {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px 10px;
+}
+.zoom-controls span { font-family: &#x27;Source Code Pro&#x27;, monospace; font-size: 0.82rem; min-width: 38px; text-align: center; }
+/* ANIMATION TOGGLE */
+.anim-running { color: var(--teal) !important; }
+/* RESPONSIVE */
+@media(max-width:900px){
+  .main-container{ grid-template-columns:1fr; }
+  .controls-grid{ grid-template-columns:1fr 1fr; }
+}
+/* STRING ANIMATION */
+.string-wave { animation: stringPulse 2s infinite; }
+@keyframes stringPulse {
+  0%,100%{ filter: drop-shadow(0 0 2px var(--wave-color)); }
+  50%{ filter: drop-shadow(0 0 8px var(--wave-color)); }
+}
+/* NOTIFICATION */
+.notification {
+  position: fixed; top: 80px; right: 20px;
+  background: var(--accent); color: #000;
+  padding: 12px 20px; border-radius: 10px;
+  font-weight: 700; font-size: 0.85rem;
+  z-index: 400;
+  animation: notifAnim 2.5s forwards;
+  box-shadow: var(--shadow);
+}
+@keyframes notifAnim { 0%{opacity:0;transform:translateY(-20px)} 15%{opacity:1;transform:translateY(0)} 80%{opacity:1} 100%{opacity:0} }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;!-- Screenshot flash --&gt;
+&lt;div class=&quot;screenshot-flash&quot; id=&quot;flashEl&quot;&gt;&lt;/div&gt;
+
+&lt;!-- HEADER --&gt;
+&lt;header&gt;
+  &lt;h1&gt;🎸 Ondas Estacionarias — Guitarra Clásica&lt;/h1&gt;
+  &lt;div class=&quot;header-controls&quot;&gt;
+    &lt;div class=&quot;zoom-controls&quot;&gt;
+      &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Alejar&quot; onclick=&quot;changeZoom(-0.1)&quot;&gt;−&lt;/button&gt;
+      &lt;span id=&quot;zoomLabel&quot;&gt;100%&lt;/span&gt;
+      &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Acercar&quot; onclick=&quot;changeZoom(0.1)&quot;&gt;+&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Datos curiosos 💡&quot; onclick=&quot;showRandomPostit()&quot;&gt;💡&lt;/button&gt;
+    &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Información del tema 📖&quot; onclick=&quot;openInfoModal()&quot;&gt;📖&lt;/button&gt;
+    &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Captura de pantalla 📸&quot; onclick=&quot;takeScreenshot()&quot;&gt;📸&lt;/button&gt;
+    &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Descargar PDF 📄&quot; onclick=&quot;downloadPDF()&quot;&gt;📄&lt;/button&gt;
+    &lt;button class=&quot;btn-icon tooltip&quot; data-tip=&quot;Cambiar tema 🌙&quot; onclick=&quot;toggleTheme()&quot; id=&quot;themeBtn&quot;&gt;🌙&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/header&gt;
+
+&lt;!-- MAIN --&gt;
+&lt;div id=&quot;zoom-wrapper&quot;&gt;
+&lt;div class=&quot;main-container&quot;&gt;
+
+  &lt;!-- LEFT: SIMULATION --&gt;
+  &lt;div&gt;
+    &lt;div class=&quot;sim-panel&quot;&gt;
+      &lt;div class=&quot;panel-title&quot;&gt;🎵 Simulación Interactiva de Cuerdas&lt;/div&gt;
+
+      &lt;!-- String selector --&gt;
+      &lt;div class=&quot;string-selector&quot; id=&quot;stringSelector&quot;&gt;
+        &lt;span style=&quot;font-size:0.78rem;color:var(--text2);align-self:center&quot;&gt;Cuerda:&lt;/span&gt;
+        &lt;button class=&quot;string-btn active&quot; onclick=&quot;selectString(0,this)&quot; data-freq=&quot;329.6&quot; data-name=&quot;Mi (E)&quot;&gt;① Mi (E₁)&lt;/button&gt;
+        &lt;button class=&quot;string-btn&quot; onclick=&quot;selectString(1,this)&quot; data-freq=&quot;246.9&quot; data-name=&quot;Si (B)&quot;&gt;② Si (B)&lt;/button&gt;
+        &lt;button class=&quot;string-btn&quot; onclick=&quot;selectString(2,this)&quot; data-freq=&quot;196.0&quot; data-name=&quot;Sol (G)&quot;&gt;③ Sol (G)&lt;/button&gt;
+        &lt;button class=&quot;string-btn&quot; onclick=&quot;selectString(3,this)&quot; data-freq=&quot;146.8&quot; data-name=&quot;Re (D)&quot;&gt;④ Re (D)&lt;/button&gt;
+        &lt;button class=&quot;string-btn&quot; onclick=&quot;selectString(4,this)&quot; data-freq=&quot;110.0&quot; data-name=&quot;La (A)&quot;&gt;⑤ La (A)&lt;/button&gt;
+        &lt;button class=&quot;string-btn&quot; onclick=&quot;selectString(5,this)&quot; data-freq=&quot;82.4&quot; data-name=&quot;Mi (E₂)&quot;&gt;⑥ Mi (E₂)&lt;/button&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Guitar canvas --&gt;
+      &lt;canvas id=&quot;guitarCanvas&quot; width=&quot;1000&quot; height=&quot;300&quot;&gt;&lt;/canvas&gt;
+
+      &lt;!-- Wave canvas --&gt;
+      &lt;canvas id=&quot;waveCanvas&quot; width=&quot;800&quot; height=&quot;160&quot;&gt;&lt;/canvas&gt;
+
+      &lt;!-- Legend --&gt;
+      &lt;div class=&quot;legend&quot;&gt;
+        &lt;div class=&quot;legend-item&quot;&gt;&lt;div class=&quot;legend-dot&quot; style=&quot;background:var(--wave-color)&quot;&gt;&lt;/div&gt; Onda estacionaria&lt;/div&gt;
+        &lt;div class=&quot;legend-item&quot;&gt;&lt;div class=&quot;legend-dot&quot; style=&quot;background:var(--node-color)&quot;&gt;&lt;/div&gt; Nodos&lt;/div&gt;
+        &lt;div class=&quot;legend-item&quot;&gt;&lt;div class=&quot;legend-dot&quot; style=&quot;background:var(--antinode-color)&quot;&gt;&lt;/div&gt; Antinodos&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Controls --&gt;
+      &lt;div class=&quot;controls-grid&quot;&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Armónico N&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;harmonicDisplay&quot;&gt;1&lt;/div&gt;
+          &lt;input type=&quot;range&quot; id=&quot;harmonicSlider&quot; min=&quot;1&quot; max=&quot;8&quot; value=&quot;1&quot; oninput=&quot;updateHarmonic(this.value)&quot;&gt;
+          &lt;div style=&quot;font-size:0.72rem;color:var(--text2);margin-top:4px&quot; id=&quot;harmonicName&quot;&gt;Fundamental&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Frecuencia&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;freqDisplay&quot;&gt;329.6&lt;/div&gt;
+          &lt;span class=&quot;unit&quot;&gt;Hz&lt;/span&gt;
+          &lt;div style=&quot;font-size:0.72rem;color:var(--text2);margin-top:4px&quot; id=&quot;noteName&quot;&gt;Mi (E₁)&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Longitud de Onda λ&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;lambdaDisplay&quot;&gt;130.0&lt;/div&gt;
+          &lt;span class=&quot;unit&quot;&gt;cm&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Velocidad de Onda&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;velocityDisplay&quot;&gt;423&lt;/div&gt;
+          &lt;span class=&quot;unit&quot;&gt;m/s&lt;/span&gt;
+          &lt;input type=&quot;range&quot; id=&quot;velocitySlider&quot; min=&quot;100&quot; max=&quot;800&quot; value=&quot;423&quot; oninput=&quot;updateVelocity(this.value)&quot;&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Amplitud&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;ampDisplay&quot;&gt;1.0&lt;/div&gt;
+          &lt;input type=&quot;range&quot; id=&quot;ampSlider&quot; min=&quot;0.2&quot; max=&quot;2.0&quot; step=&quot;0.1&quot; value=&quot;1.0&quot; oninput=&quot;updateAmplitude(this.value)&quot;&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;control-card&quot;&gt;
+          &lt;label&gt;Tensión T&lt;/label&gt;
+          &lt;div class=&quot;value-display&quot; id=&quot;tensionDisplay&quot;&gt;95&lt;/div&gt;
+          &lt;span class=&quot;unit&quot;&gt;N&lt;/span&gt;
+          &lt;input type=&quot;range&quot; id=&quot;tensionSlider&quot; min=&quot;20&quot; max=&quot;200&quot; value=&quot;95&quot; oninput=&quot;updateTension(this.value)&quot;&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Formula box --&gt;
+      &lt;div class=&quot;formula-box&quot; id=&quot;formulaBox&quot;&gt;
+        &lt;span class=&quot;highlight&quot;&gt;Armónico n=1 (Fundamental):&lt;/span&gt;&lt;br&gt;
+        fₙ = n·v / (2L) = &lt;span id=&quot;formulaResult&quot;&gt;1 × 423 / (2 × 0.65) = 325.4 Hz&lt;/span&gt;&lt;br&gt;
+        λₙ = 2L/n = &lt;span id=&quot;lambdaFormula&quot;&gt;2 × 65 / 1 = 130.0 cm&lt;/span&gt;&lt;br&gt;
+        Nodos: &lt;span id=&quot;nodeCount&quot;&gt;2&lt;/span&gt; | Antinodos: &lt;span id=&quot;antinodeCount&quot;&gt;1&lt;/span&gt;
+      &lt;/div&gt;
+
+      &lt;div style=&quot;display:flex;gap:12px;margin-top:14px&quot;&gt;
+        &lt;button class=&quot;btn primary&quot; onclick=&quot;toggleAnimation()&quot; id=&quot;animBtn&quot;&gt;⏸ Pausar&lt;/button&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;resetSim()&quot;&gt;↺ Reiniciar&lt;/button&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;playSound()&quot; id=&quot;soundBtn&quot;&gt;🔊 Escuchar nota&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- RIGHT PANEL --&gt;
+  &lt;div class=&quot;right-panel&quot;&gt;
+
+    &lt;!-- Live Data --&gt;
+    &lt;div class=&quot;info-panel&quot;&gt;
+      &lt;div class=&quot;panel-title&quot;&gt;📊 Datos en Tiempo Real&lt;/div&gt;
+      &lt;table class=&quot;info-table&quot;&gt;
+        &lt;tr&gt;&lt;th&gt;Parámetro&lt;/th&gt;&lt;th&gt;Valor&lt;/th&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Longitud de escala&lt;/td&gt;&lt;td id=&quot;d-L&quot;&gt;65.0 cm&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Armónico&lt;/td&gt;&lt;td id=&quot;d-n&quot;&gt;n = 1&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Frecuencia&lt;/td&gt;&lt;td id=&quot;d-f&quot;&gt;329.6 Hz&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Velocidad&lt;/td&gt;&lt;td id=&quot;d-v&quot;&gt;423 m/s&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Longitud de onda&lt;/td&gt;&lt;td id=&quot;d-lam&quot;&gt;130.0 cm&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Nodos&lt;/td&gt;&lt;td id=&quot;d-nodes&quot;&gt;2&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Antinodos&lt;/td&gt;&lt;td id=&quot;d-anti&quot;&gt;1&lt;/td&gt;&lt;/tr&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+
+    &lt;!-- CHATBOT --&gt;
+    &lt;div class=&quot;chatbot-panel&quot;&gt;
+      &lt;div class=&quot;chat-header&quot;&gt;🤖 Asistente de Física — Ondas&lt;/div&gt;
+      &lt;div class=&quot;chat-messages&quot; id=&quot;chatMessages&quot;&gt;
+        &lt;div class=&quot;msg bot&quot;&gt;¡Hola! Soy tu asistente de física. Pregúntame cualquier duda sobre &lt;strong&gt;ondas estacionarias en cuerdas&lt;/strong&gt;. También puedo explicarte lo que ves en la simulación. 🎸&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;quick-qs&quot;&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Qué es un nodo?&#x27;)&quot;&gt;¿Nodo?&lt;/span&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Qué es un antinodo?&#x27;)&quot;&gt;¿Antinodo?&lt;/span&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Cómo se calcula la frecuencia?&#x27;)&quot;&gt;Frecuencia&lt;/span&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Qué es la longitud de onda?&#x27;)&quot;&gt;Longitud λ&lt;/span&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Por qué se forman ondas estacionarias?&#x27;)&quot;&gt;¿Por qué?&lt;/span&gt;
+        &lt;span class=&quot;quick-q&quot; onclick=&quot;quickAsk(&#x27;¿Qué son los armónicos?&#x27;)&quot;&gt;Armónicos&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;chat-input-area&quot;&gt;
+        &lt;input class=&quot;chat-input&quot; id=&quot;chatInput&quot; placeholder=&quot;Escribe tu pregunta...&quot; onkeydown=&quot;if(event.key===&#x27;Enter&#x27;)sendChat()&quot; /&gt;
+        &lt;button class=&quot;chat-send&quot; onclick=&quot;sendChat()&quot;&gt;➤&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ACTION BUTTONS --&gt;
+    &lt;div class=&quot;info-panel&quot;&gt;
+      &lt;div class=&quot;panel-title&quot;&gt;⚡ Acciones&lt;/div&gt;
+      &lt;div class=&quot;action-buttons&quot;&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;showRandomPostit()&quot;&gt;💡 Mostrar dato curioso&lt;/button&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;openInfoModal()&quot;&gt;📖 Teoría completa&lt;/button&gt;
+        &lt;button class=&quot;btn&quot; onclick=&quot;takeScreenshot()&quot;&gt;📸 Captura de pantalla&lt;/button&gt;
+        &lt;button class=&quot;btn primary&quot; onclick=&quot;downloadPDF()&quot;&gt;📄 Descargar PDF&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;!-- end zoom-wrapper --&gt;
+
+&lt;!-- POSTIT CONTAINER --&gt;
+&lt;div class=&quot;postit-container&quot; id=&quot;postitContainer&quot;&gt;&lt;/div&gt;
+
+&lt;!-- INFO MODAL --&gt;
+&lt;div class=&quot;modal-overlay&quot; id=&quot;infoModal&quot; onclick=&quot;if(event.target===this)closeModal()&quot;&gt;
+  &lt;div class=&quot;modal-box&quot;&gt;
+    &lt;span class=&quot;modal-close&quot; onclick=&quot;closeModal()&quot;&gt;✕&lt;/span&gt;
+    &lt;h2&gt;📚 Ondas Estacionarias en Cuerdas&lt;/h2&gt;
+    &lt;p&gt;&lt;strong&gt;¿Qué es una onda estacionaria?&lt;/strong&gt; Una onda estacionaria se forma cuando dos ondas de igual frecuencia y amplitud viajan en sentidos opuestos por el mismo medio. En una guitarra, la cuerda vibrante crea estas ondas al reflejar en los extremos fijos (cejuela y puente).&lt;/p&gt;
+    &lt;div class=&quot;formula&quot;&gt;fₙ = n · v / (2L)&lt;br&gt;donde: n = armónico, v = velocidad, L = longitud&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Armónicos:&lt;/strong&gt; Son múltiplos enteros de la frecuencia fundamental. El primer armónico (n=1) es la frecuencia más grave. Cada armónico adicional añade un &quot;bucle&quot; a la onda.&lt;/p&gt;
+    &lt;div class=&quot;formula&quot;&gt;λₙ = 2L / n&lt;br&gt;vₙ = √(T/μ)&lt;br&gt;T = tensión (N), μ = masa lineal (kg/m)&lt;/div&gt;
+    &lt;p&gt;&lt;strong&gt;Nodos:&lt;/strong&gt; Puntos donde la amplitud es siempre cero (no hay desplazamiento). En los extremos de la cuerda siempre hay nodos.&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Antinodos:&lt;/strong&gt; Puntos de máxima amplitud. Se ubican entre los nodos. El número de antinodos equivale al número del armónico (n).&lt;/p&gt;
+    &lt;p&gt;&lt;strong&gt;Cuerdas de guitarra clásica:&lt;/strong&gt;&lt;/p&gt;
+    &lt;table class=&quot;info-table&quot;&gt;
+      &lt;tr&gt;&lt;th&gt;Cuerda&lt;/th&gt;&lt;th&gt;Nota&lt;/th&gt;&lt;th&gt;Frecuencia&lt;/th&gt;&lt;th&gt;Material&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;1ª&lt;/td&gt;&lt;td&gt;Mi (E₁)&lt;/td&gt;&lt;td&gt;329.6 Hz&lt;/td&gt;&lt;td&gt;Nylon&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;2ª&lt;/td&gt;&lt;td&gt;Si (B)&lt;/td&gt;&lt;td&gt;246.9 Hz&lt;/td&gt;&lt;td&gt;Nylon&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;3ª&lt;/td&gt;&lt;td&gt;Sol (G)&lt;/td&gt;&lt;td&gt;196.0 Hz&lt;/td&gt;&lt;td&gt;Nylon&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;4ª&lt;/td&gt;&lt;td&gt;Re (D)&lt;/td&gt;&lt;td&gt;146.8 Hz&lt;/td&gt;&lt;td&gt;Trenzada&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;5ª&lt;/td&gt;&lt;td&gt;La (A)&lt;/td&gt;&lt;td&gt;110.0 Hz&lt;/td&gt;&lt;td&gt;Trenzada&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;6ª&lt;/td&gt;&lt;td&gt;Mi (E₂)&lt;/td&gt;&lt;td&gt;82.4 Hz&lt;/td&gt;&lt;td&gt;Trenzada&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;p&gt;&lt;strong&gt;Relación con el diapasón:&lt;/strong&gt; Cuando pulsas un traste, acortas la longitud efectiva de la cuerda, aumentando la frecuencia según la relación fₙ = v/(2L).&lt;/p&gt;
+    &lt;button class=&quot;btn primary&quot; style=&quot;margin-top:14px&quot; onclick=&quot;closeModal()&quot;&gt;✓ Entendido&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+// ============================
+// STATE
+// ============================
+let harmonic = 1;
+let velocity = 423;
+let amplitude = 1.0;
+let tension = 95;
+let L = 0.65; // meters
+let animRunning = true;
+let time = 0;
+let zoomLevel = 1.0;
+let isDark = true;
+let audioCtx = null;
+let currentOscillator = null;
+
+const strings = [
+  { name: &#x27;Mi (E₁)&#x27;, freq: 329.6, color: &#x27;#ff9f43&#x27;, mu: 0.0004 },
+  { name: &#x27;Si (B)&#x27;, freq: 246.9, color: &#x27;#ffd32a&#x27;, mu: 0.0006 },
+  { name: &#x27;Sol (G)&#x27;, freq: 196.0, color: &#x27;#0be881&#x27;, mu: 0.0008 },
+  { name: &#x27;Re (D)&#x27;, freq: 146.8, color: &#x27;#4bcffa&#x27;, mu: 0.0012 },
+  { name: &#x27;La (A)&#x27;, freq: 110.0, color: &#x27;#575fcf&#x27;, mu: 0.0018 },
+  { name: &#x27;Mi (E₂)&#x27;, freq: 82.4, color: &#x27;#ef5777&#x27;, mu: 0.0025 }
+];
+let currentString = 0;
+
+const harmonicNames = [&#x27;&#x27;,&#x27;Fundamental&#x27;,&#x27;2º Armónico&#x27;,&#x27;3º Armónico&#x27;,&#x27;4º Armónico&#x27;,&#x27;5º Armónico&#x27;,&#x27;6º Armónico&#x27;,&#x27;7º Armónico&#x27;,&#x27;8º Armónico&#x27;];
+
+// ============================
+// CANVAS
+// ============================
+const guitarCanvas = document.getElementById(&#x27;guitarCanvas&#x27;);
+const gCtx = guitarCanvas.getContext(&#x27;2d&#x27;);
+const waveCanvas = document.getElementById(&#x27;waveCanvas&#x27;);
+const wCtx = waveCanvas.getContext(&#x27;2d&#x27;);
+
+function resizeCanvases() {
+  const w = guitarCanvas.parentElement.clientWidth - 48;
+  guitarCanvas.width  = w;
+  guitarCanvas.height = Math.round(w * 0.42); // maintain aspect ratio
+  waveCanvas.width    = w;
+}
+
+
+
+// ============================
+// DRAW WAVE DIAGRAM
+// ============================
+function drawWaveDiagram(t) {
+  const c = wCtx;
+  const W = waveCanvas.width;
+  const H = waveCanvas.height;
+  const isDarkMode = !document.body.classList.contains(&#x27;light-mode&#x27;);
+
+  c.clearRect(0,0,W,H);
+  const bg = isDarkMode ? &#x27;#111827&#x27; : &#x27;#e8edf8&#x27;;
+  c.fillStyle = bg;
+  c.fillRect(0,0,W,H);
+
+  // Grid lines
+  c.strokeStyle = isDarkMode ? &#x27;rgba(255,255,255,0.05)&#x27; : &#x27;rgba(0,0,0,0.07)&#x27;;
+  c.lineWidth = 1;
+  for(let i=1;i&lt;4;i++){
+    c.beginPath();
+    c.moveTo(0, H*i/4);
+    c.lineTo(W, H*i/4);
+    c.stroke();
+  }
+  for(let i=1;i&lt;8;i++){
+    c.beginPath();
+    c.moveTo(W*i/8, 0);
+    c.lineTo(W*i/8, H);
+    c.stroke();
+  }
+
+  // Center line
+  c.beginPath();
+  c.moveTo(40, H/2);
+  c.lineTo(W-20, H/2);
+  c.strokeStyle = isDarkMode?&#x27;rgba(255,255,255,0.15)&#x27;:&#x27;rgba(0,0,0,0.2)&#x27;;
+  c.lineWidth = 1;
+  c.setLineDash([4,4]);
+  c.stroke();
+  c.setLineDash([]);
+
+  const pad = 40;
+  const waveWidth = W - pad*2;
+  const maxAmp = H * 0.35 * amplitude;
+  const phase = t * strings[currentString].freq * harmonic * 2 * Math.PI;
+
+  // Envelope (superposition)
+  c.beginPath();
+  for(let x=pad;x&lt;=W-pad;x+=1){
+    const xFrac = (x-pad)/waveWidth;
+    const y = H/2 + maxAmp * Math.sin(harmonic * Math.PI * xFrac) * Math.cos(phase);
+    if(x===pad) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.strokeStyle = &#x27;#00d4aa&#x27;;
+  c.lineWidth = 2.5;
+  c.shadowColor = &#x27;#00d4aa&#x27;;
+  c.shadowBlur = 6;
+  c.stroke();
+  c.shadowBlur = 0;
+
+  // Upper envelope
+  c.beginPath();
+  for(let x=pad;x&lt;=W-pad;x+=1){
+    const xFrac = (x-pad)/waveWidth;
+    const y = H/2 - maxAmp * Math.abs(Math.sin(harmonic * Math.PI * xFrac));
+    if(x===pad) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.strokeStyle = isDarkMode?&#x27;rgba(0,212,170,0.3)&#x27;:&#x27;rgba(0,150,120,0.25)&#x27;;
+  c.lineWidth = 1;
+  c.setLineDash([5,3]);
+  c.stroke();
+
+  // Lower envelope
+  c.beginPath();
+  for(let x=pad;x&lt;=W-pad;x+=1){
+    const xFrac = (x-pad)/waveWidth;
+    const y = H/2 + maxAmp * Math.abs(Math.sin(harmonic * Math.PI * xFrac));
+    if(x===pad) c.moveTo(x,y); else c.lineTo(x,y);
+  }
+  c.stroke();
+  c.setLineDash([]);
+
+  // Node markers on wave diagram
+  for(let n=0;n&lt;=harmonic;n++){
+    const nx = pad + waveWidth*(n/harmonic);
+    c.beginPath();
+    c.arc(nx, H/2, 6, 0, Math.PI*2);
+    c.fillStyle = &#x27;#ff4757&#x27;;
+    c.shadowColor = &#x27;#ff4757&#x27;;
+    c.shadowBlur = 8;
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = isDarkMode?&#x27;#fff&#x27;:&#x27;#000&#x27;;
+    c.font = &#x27;9px Lato&#x27;;
+    c.textAlign = &#x27;center&#x27;;
+    c.fillText(`N${n}`, nx, H/2+18);
+  }
+
+  // Antinode markers
+  for(let a=0;a&lt;harmonic;a++){
+    const ax = pad + waveWidth*((a+0.5)/harmonic);
+    const curY = H/2 - maxAmp * Math.cos(phase);
+    c.beginPath();
+    c.arc(ax, curY, 5, 0, Math.PI*2);
+    c.fillStyle = &#x27;#ffd700&#x27;;
+    c.shadowColor = &#x27;#ffd700&#x27;;
+    c.shadowBlur = 8;
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = isDarkMode?&#x27;rgba(255,215,0,0.7)&#x27;:&#x27;#8B6914&#x27;;
+    c.font = &#x27;9px Lato&#x27;;
+    c.textAlign = &#x27;center&#x27;;
+    c.fillText(`A${a+1}`, ax, curY-12);
+  }
+
+  // Labels
+  c.fillStyle = isDarkMode?&#x27;rgba(200,200,200,0.6)&#x27;:&#x27;rgba(0,0,80,0.5)&#x27;;
+  c.font = &#x27;10px Source Code Pro&#x27;;
+  c.textAlign = &#x27;left&#x27;;
+  c.fillText(`n = ${harmonic}   λ = ${(200/harmonic).toFixed(1)} cm (escala diag.)`, pad, 16);
+  c.textAlign = &#x27;right&#x27;;
+  c.fillText(`f = ${(strings[currentString].freq*harmonic).toFixed(1)} Hz`, W-pad, 16);
+}
+
+// ╔══════════════════════════════════════════════════════╗
+// ║         BEAUTIFUL GUITAR RENDERING ENGINE  v3       ║
+// ╚══════════════════════════════════════════════════════╝
+
+// ── Layout (horizontal, optimized for wider canvas) ──────────────────────────
+function getLayout(W, H) {
+  // Guitar body centered in right 55% of canvas
+  const bodyCX  = W * 0.695;
+  const bodyCY  = H * 0.50;
+  const lbRx    = W * 0.190;   // lower bout x-radius
+  const lbRy    = H * 0.460;   // lower bout y-radius
+  const ubRx    = lbRx * 0.78;
+  const ubRy    = lbRy * 0.56;
+  const waistPinch = lbRx * 0.34;
+
+  const neckJoinX  = bodyCX - lbRx + 2;
+  const neckHalfH  = H * 0.092;
+  const neckTopY   = bodyCY - neckHalfH;
+  const neckBotY   = bodyCY + neckHalfH;
+
+  const nutX     = W * 0.065;
+  const bridgeX  = bodyCX + lbRx * 0.07;
+  const headLeft = W * 0.005;
+  const headRight= nutX + 1;
+
+  const holeX = bodyCX - lbRx * 0.20;
+  const holeY = bodyCY - lbRy * 0.05;
+  const holeR = lbRx * 0.34;
+
+  const brgCX = holeX + lbRx * 0.24;
+  const brgY  = bodyCY + lbRy * 0.33;
+  const brgW  = lbRx * 0.74;
+  const brgH  = H * 0.050;
+
+  const strSpread = neckHalfH * 1.50;
+  const strYs = Array.from({length:6}, (_,i) =&gt;
+    bodyCY - strSpread/2 + i*(strSpread/5)
+  );
+
+  return { bodyCX, bodyCY, lbRx, lbRy, ubRx, ubRy, waistPinch,
+           neckJoinX, neckTopY, neckBotY, neckHalfH,
+           nutX, bridgeX, headLeft, headRight,
+           holeX, holeY, holeR, brgCX, brgY, brgW, brgH, strYs };
+}
+
+function traceBody(c, cx, cy, lbRx, lbRy, ubRx, ubRy, wp) {
+  c.beginPath();
+  c.moveTo(cx + lbRx - wp, cy);
+  c.bezierCurveTo(cx+lbRx, cy+lbRy*0.16, cx+lbRx*0.70, cy+lbRy*0.90, cx, cy+lbRy);
+  c.bezierCurveTo(cx-lbRx*0.70, cy+lbRy*0.90, cx-lbRx, cy+lbRy*0.16, cx-lbRx+wp, cy);
+  c.bezierCurveTo(cx-lbRx+wp*0.28, cy-ubRy*0.28, cx-ubRx, cy-ubRy*0.52, cx-ubRx*0.52, cy-ubRy*1.04);
+  c.bezierCurveTo(cx-ubRx*0.08, cy-ubRy*1.24, cx+ubRx*0.08, cy-ubRy*1.24, cx+ubRx*0.52, cy-ubRy*1.04);
+  c.bezierCurveTo(cx+ubRx, cy-ubRy*0.52, cx+lbRx-wp*0.28, cy-ubRy*0.28, cx+lbRx-wp, cy);
+  c.closePath();
+}
+
+function drawBackground(c, W, H, dark) {
+  if (dark) {
+    // Rich dark stage background with warm spotlight
+    const bg = c.createRadialGradient(W*0.50, H*0.42, H*0.05, W*0.50, H*0.42, W*0.75);
+    bg.addColorStop(0,   &#x27;#1a1230&#x27;);
+    bg.addColorStop(0.4, &#x27;#0e0b20&#x27;);
+    bg.addColorStop(0.8, &#x27;#080614&#x27;);
+    bg.addColorStop(1,   &#x27;#040309&#x27;);
+    c.fillStyle = bg;
+    c.fillRect(0,0,W,H);
+    // Warm amber spotlight on guitar body area
+    const spot = c.createRadialGradient(W*0.69, H*0.48, 0, W*0.69, H*0.48, W*0.38);
+    spot.addColorStop(0,   &#x27;rgba(255,180,60,0.10)&#x27;);
+    spot.addColorStop(0.45,&#x27;rgba(255,140,30,0.05)&#x27;);
+    spot.addColorStop(1,   &#x27;rgba(0,0,0,0)&#x27;);
+    c.fillStyle = spot;
+    c.fillRect(0,0,W,H);
+    // Cool blue rim light on right
+    const rim = c.createRadialGradient(W*0.98, H*0.5, 0, W*0.98, H*0.5, W*0.45);
+    rim.addColorStop(0,   &#x27;rgba(60,120,255,0.07)&#x27;);
+    rim.addColorStop(1,   &#x27;rgba(0,0,0,0)&#x27;);
+    c.fillStyle = rim;
+    c.fillRect(0,0,W,H);
+  } else {
+    const bg = c.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0, &#x27;#e8f0ff&#x27;);
+    bg.addColorStop(1, &#x27;#ccd8f5&#x27;);
+    c.fillStyle = bg;
+    c.fillRect(0,0,W,H);
+  }
+  // Vignette
+  if (dark) {
+    const vig = c.createRadialGradient(W*0.5,H*0.5,H*0.18, W*0.5,H*0.5,W*0.72);
+    vig.addColorStop(0, &#x27;rgba(0,0,0,0)&#x27;);
+    vig.addColorStop(1, &#x27;rgba(0,0,0,0.55)&#x27;);
+    c.fillStyle = vig; c.fillRect(0,0,W,H);
+  }
+}
+
+function drawGuitarBody(c, W, H, dark, lay) {
+  const { bodyCX:cx, bodyCY:cy, lbRx, lbRy, ubRx, ubRy, waistPinch:wp,
+          neckJoinX, neckTopY, neckBotY, neckHalfH,
+          nutX, bridgeX, headLeft, headRight,
+          holeX, holeY, holeR, brgCX, brgY, brgW, brgH } = lay;
+
+  // ── Drop shadow ──────────────────────────────────────────
+  c.save();
+  c.shadowColor   = dark ? &#x27;rgba(0,0,0,0.85)&#x27; : &#x27;rgba(0,0,80,0.22)&#x27;;
+  c.shadowBlur    = 36;
+  c.shadowOffsetX = 8;
+  c.shadowOffsetY = 10;
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp);
+  c.fillStyle=&#x27;rgba(0,0,0,0.01)&#x27;; c.fill();
+  c.restore();
+
+  // ── Body base — warm spruce/cedar top ────────────────────
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp);
+  const bodyG = c.createRadialGradient(
+    cx - lbRx*0.22, cy - lbRy*0.18, lbRx*0.02,
+    cx + lbRx*0.08, cy + lbRy*0.12, lbRx*1.55
+  );
+  if (dark) {
+    bodyG.addColorStop(0,    &#x27;#E8A840&#x27;);   // warm amber highlight
+    bodyG.addColorStop(0.12, &#x27;#C87820&#x27;);
+    bodyG.addColorStop(0.30, &#x27;#A05810&#x27;);
+    bodyG.addColorStop(0.55, &#x27;#7A3C08&#x27;);
+    bodyG.addColorStop(0.78, &#x27;#552208&#x27;);
+    bodyG.addColorStop(1,    &#x27;#280E02&#x27;);
+  } else {
+    bodyG.addColorStop(0,    &#x27;#F8D060&#x27;);
+    bodyG.addColorStop(0.12, &#x27;#E0A838&#x27;);
+    bodyG.addColorStop(0.30, &#x27;#C07820&#x27;);
+    bodyG.addColorStop(0.55, &#x27;#9A5010&#x27;);
+    bodyG.addColorStop(0.78, &#x27;#6E3008&#x27;);
+    bodyG.addColorStop(1,    &#x27;#3A1804&#x27;);
+  }
+  c.fillStyle = bodyG; c.fill();
+
+  // ── Wood grain texture ────────────────────────────────────
+  c.save();
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp);
+  c.clip();
+  c.globalAlpha = dark ? 0.06 : 0.075;
+  for (let i=-lbRy*1.1; i&lt;lbRy*1.1; i+=3.2) {
+    const warp = Math.sin(i*0.07)*5 + Math.cos(i*0.018)*2;
+    c.beginPath();
+    c.moveTo(cx-lbRx*1.4+warp, cy+i);
+    c.bezierCurveTo(
+      cx-lbRx*0.45+warp*1.6, cy+i+0.9,
+      cx+lbRx*0.45+warp*1.6, cy+i-0.9,
+      cx+lbRx*1.4+warp, cy+i
+    );
+    c.strokeStyle = dark ? &#x27;#fff&#x27; : &#x27;#1A0800&#x27;;
+    c.lineWidth = 0.55; c.stroke();
+  }
+  c.globalAlpha=1; c.restore();
+
+  // ── Gloss lacquer: upper-left highlight ──────────────────
+  c.save();
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp);
+  c.clip();
+  const sheen = c.createRadialGradient(
+    cx-lbRx*0.56, cy-lbRy*0.54, 2,
+    cx-lbRx*0.28, cy-lbRy*0.22, lbRx*1.08
+  );
+  sheen.addColorStop(0,   &#x27;rgba(255,255,240,0.52)&#x27;);
+  sheen.addColorStop(0.18,&#x27;rgba(255,248,220,0.22)&#x27;);
+  sheen.addColorStop(0.45,&#x27;rgba(255,230,180,0.06)&#x27;);
+  sheen.addColorStop(1,   &#x27;rgba(0,0,0,0)&#x27;);
+  c.fillStyle=sheen; c.fillRect(cx-lbRx*1.4,cy-lbRy*1.4,lbRx*2.8,lbRy*2.8);
+  // Secondary subtle sheen on lower bout
+  const sheen2 = c.createRadialGradient(cx+lbRx*0.38, cy+lbRy*0.42, 2, cx+lbRx*0.20, cy+lbRy*0.28, lbRx*0.7);
+  sheen2.addColorStop(0, &#x27;rgba(255,240,200,0.18)&#x27;);
+  sheen2.addColorStop(1, &#x27;rgba(0,0,0,0)&#x27;);
+  c.fillStyle=sheen2; c.fillRect(cx,cy,lbRx*1.2,lbRy*1.0);
+  // Edge darkening
+  const rim = c.createRadialGradient(cx,cy,lbRx*0.48, cx,cy,lbRx*1.12);
+  rim.addColorStop(0,   &#x27;rgba(0,0,0,0)&#x27;);
+  rim.addColorStop(0.65,&#x27;rgba(0,0,0,0)&#x27;);
+  rim.addColorStop(1,   &#x27;rgba(0,0,0,0.32)&#x27;);
+  c.fillStyle=rim; c.fillRect(cx-lbRx*1.4,cy-lbRy*1.4,lbRx*2.8,lbRy*2.8);
+  c.restore();
+
+  // ── Body outline: 3 layers for depth ─────────────────────
+  // Outer dark stroke
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp);
+  c.strokeStyle = dark?&#x27;rgba(4,1,0,0.97)&#x27;:&#x27;rgba(20,8,0,0.80)&#x27;;
+  c.lineWidth=3.8; c.stroke();
+  // Gold binding
+  traceBody(c,cx,cy,lbRx*0.971,lbRy*0.971,ubRx*0.971,ubRy*0.971,wp*0.971);
+  c.strokeStyle = dark?&#x27;rgba(240,185,65,0.72)&#x27;:&#x27;rgba(200,145,35,0.65)&#x27;;
+  c.lineWidth=2.2; c.stroke();
+  // Cream inner line
+  traceBody(c,cx,cy,lbRx*0.955,lbRy*0.955,ubRx*0.955,ubRy*0.955,wp*0.955);
+  c.strokeStyle = dark?&#x27;rgba(252,238,200,0.28)&#x27;:&#x27;rgba(230,205,155,0.32)&#x27;;
+  c.lineWidth=1.1; c.stroke();
+
+  // ── Neck back ─────────────────────────────────────────────
+  const nTaperT = neckTopY + neckHalfH*0.15;
+  const nTaperB = neckBotY - neckHalfH*0.15;
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.55)&#x27;; c.shadowBlur=12; c.shadowOffsetY=3;
+  c.beginPath();
+  c.moveTo(neckJoinX,neckTopY); c.lineTo(headRight,nTaperT);
+  c.lineTo(headRight,nTaperB); c.lineTo(neckJoinX,neckBotY); c.closePath();
+  const nkG = c.createLinearGradient(nutX,neckTopY,nutX,neckBotY);
+  if (dark) {
+    nkG.addColorStop(0,    &#x27;#2E1606&#x27;); nkG.addColorStop(0.12,&#x27;#5C3414&#x27;);
+    nkG.addColorStop(0.50, &#x27;#8A5422&#x27;); nkG.addColorStop(0.88,&#x27;#5C3414&#x27;);
+    nkG.addColorStop(1,    &#x27;#2E1606&#x27;);
+  } else {
+    nkG.addColorStop(0,    &#x27;#6A4428&#x27;); nkG.addColorStop(0.12,&#x27;#9A6A3A&#x27;);
+    nkG.addColorStop(0.50, &#x27;#C0884C&#x27;); nkG.addColorStop(0.88,&#x27;#9A6A3A&#x27;);
+    nkG.addColorStop(1,    &#x27;#6A4428&#x27;);
+  }
+  c.fillStyle=nkG; c.fill(); c.restore();
+
+  // ── Fingerboard ───────────────────────────────────────────
+  const fbM  = neckHalfH*0.11;
+  const fbT  = nTaperT+fbM, fbB=nTaperB-fbM;
+  const fbJT = neckTopY+fbM*0.55, fbJB=neckBotY-fbM*0.55;
+  const fbH  = fbB-fbT;
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.55)&#x27;; c.shadowBlur=6; c.shadowOffsetY=1.5;
+  c.beginPath();
+  c.moveTo(neckJoinX-8,fbJT); c.lineTo(headRight,fbT);
+  c.lineTo(headRight,fbB); c.lineTo(neckJoinX-8,fbJB); c.closePath();
+  const fbG = c.createLinearGradient(nutX,fbT,nutX,fbB);
+  if(dark){
+    fbG.addColorStop(0,&#x27;#0C0602&#x27;); fbG.addColorStop(0.10,&#x27;#1C0A04&#x27;);
+    fbG.addColorStop(0.50,&#x27;#281008&#x27;); fbG.addColorStop(0.90,&#x27;#1C0A04&#x27;);
+    fbG.addColorStop(1,&#x27;#0C0602&#x27;);
+  } else {
+    fbG.addColorStop(0,&#x27;#160A04&#x27;); fbG.addColorStop(0.10,&#x27;#221008&#x27;);
+    fbG.addColorStop(0.50,&#x27;#2E140A&#x27;); fbG.addColorStop(0.90,&#x27;#221008&#x27;);
+    fbG.addColorStop(1,&#x27;#160A04&#x27;);
+  }
+  c.fillStyle=fbG; c.fill(); c.restore();
+  // Fingerboard edge highlights
+  c.beginPath(); c.moveTo(neckJoinX-8,fbJT); c.lineTo(headRight,fbT);
+  c.strokeStyle=dark?&#x27;rgba(200,145,55,0.38)&#x27;:&#x27;rgba(160,100,28,0.32)&#x27;;
+  c.lineWidth=1; c.stroke();
+  c.beginPath(); c.moveTo(neckJoinX-8,fbJB); c.lineTo(headRight,fbB);
+  c.stroke();
+
+  // ── Frets ─────────────────────────────────────────────────
+  const nkLen   = headRight-(neckJoinX-8);
+  const FRET_N  = 19;
+  const fretXs  = [];
+  for(let f=0;f&lt;=FRET_N;f++){
+    const frac = 1-1/Math.pow(2,f/12);
+    fretXs.push(headRight - nkLen*(1-frac)*0.92);
+  }
+  for(let f=1;f&lt;=FRET_N;f++){
+    const fx = fretXs[f];
+    const frac = (fx-headRight)/(neckJoinX-8-headRight);
+    const topY = fbT+(fbJT-fbT)*frac;
+    const botY = fbB+(fbJB-fbB)*frac;
+    // Shadow
+    c.beginPath(); c.moveTo(fx+0.9,topY+1.2); c.lineTo(fx+0.9,botY+1.2);
+    c.strokeStyle=&#x27;rgba(0,0,0,0.45)&#x27;;
+    c.lineWidth=f&lt;=4?2.8:2.0; c.stroke();
+    // Wire — nickel-silver
+    c.beginPath(); c.moveTo(fx,topY); c.lineTo(fx,botY);
+    const fg=c.createLinearGradient(fx-1.4,0,fx+1.4,0);
+    fg.addColorStop(0,  dark?&#x27;rgba(100,84,48,0.55)&#x27;:&#x27;rgba(85,68,30,0.50)&#x27;);
+    fg.addColorStop(0.3,dark?&#x27;rgba(235,215,155,0.96)&#x27;:&#x27;rgba(218,198,135,0.92)&#x27;);
+    fg.addColorStop(0.6,dark?&#x27;rgba(255,248,195,1)&#x27;:&#x27;rgba(245,228,168,1)&#x27;);
+    fg.addColorStop(1,  dark?&#x27;rgba(100,84,48,0.55)&#x27;:&#x27;rgba(85,68,30,0.50)&#x27;);
+    c.strokeStyle=fg;
+    c.lineWidth=f&lt;=4?2.5:1.8; c.stroke();
+  }
+
+  // ── Fret markers (inlay dots) ─────────────────────────────
+  [3,5,7,9,15,17].forEach(f=&gt;{
+    if(f&gt;=FRET_N) return;
+    const mx=(fretXs[f-1]+fretXs[f])/2;
+    const midY=(fbT+fbB)/2;
+    const dotR=fbH*0.118;
+    c.beginPath(); c.arc(mx+0.9,midY+0.9,dotR,0,Math.PI*2);
+    c.fillStyle=&#x27;rgba(0,0,0,0.38)&#x27;; c.fill();
+    const dg=c.createRadialGradient(mx-dotR*0.35,midY-dotR*0.35,0,mx,midY,dotR*1.12);
+    dg.addColorStop(0,  dark?&#x27;rgba(228,208,148,0.92)&#x27;:&#x27;rgba(210,175,105,0.86)&#x27;);
+    dg.addColorStop(0.5,dark?&#x27;rgba(175,142,78,0.74)&#x27;:&#x27;rgba(152,115,58,0.68)&#x27;);
+    dg.addColorStop(1,  dark?&#x27;rgba(95,64,22,0.52)&#x27;:&#x27;rgba(75,48,12,0.48)&#x27;);
+    c.beginPath(); c.arc(mx,midY,dotR,0,Math.PI*2);
+    c.fillStyle=dg; c.fill();
+    // Pearl shimmer
+    c.beginPath(); c.arc(mx-dotR*0.38,midY-dotR*0.38,dotR*0.32,0,Math.PI*2);
+    c.fillStyle=&#x27;rgba(255,255,255,0.30)&#x27;; c.fill();
+  });
+  // 12th fret double dot
+  if(12&lt;=FRET_N){
+    const mx12=(fretXs[11]+fretXs[12])/2, midY=(fbT+fbB)/2, dotR=fbH*0.118, off=fbH*0.28;
+    [-off,off].forEach(dy=&gt;{
+      c.beginPath(); c.arc(mx12+0.9,midY+dy+0.9,dotR,0,Math.PI*2);
+      c.fillStyle=&#x27;rgba(0,0,0,0.38)&#x27;; c.fill();
+      const dg2=c.createRadialGradient(mx12-dotR*0.35,midY+dy-dotR*0.35,0,mx12,midY+dy,dotR*1.12);
+      dg2.addColorStop(0,dark?&#x27;rgba(228,208,148,0.92)&#x27;:&#x27;rgba(210,175,105,0.86)&#x27;);
+      dg2.addColorStop(1,dark?&#x27;rgba(95,64,22,0.52)&#x27;:&#x27;rgba(75,48,12,0.48)&#x27;);
+      c.beginPath(); c.arc(mx12,midY+dy,dotR,0,Math.PI*2);
+      c.fillStyle=dg2; c.fill();
+      c.beginPath(); c.arc(mx12-dotR*0.38,midY+dy-dotR*0.38,dotR*0.32,0,Math.PI*2);
+      c.fillStyle=&#x27;rgba(255,255,255,0.30)&#x27;; c.fill();
+    });
+  }
+
+  // ── Nut ───────────────────────────────────────────────────
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.5)&#x27;; c.shadowBlur=4; c.shadowOffsetY=1.5;
+  c.beginPath(); c.roundRect(headRight-5,fbT-1,6,fbH+2,1.5);
+  const nutG=c.createLinearGradient(headRight-5,0,headRight+1,0);
+  nutG.addColorStop(0,dark?&#x27;rgba(188,178,158,0.96)&#x27;:&#x27;rgba(242,237,222,0.98)&#x27;);
+  nutG.addColorStop(0.5,dark?&#x27;rgba(232,222,202,0.99)&#x27;:&#x27;rgba(255,252,242,1)&#x27;);
+  nutG.addColorStop(1,dark?&#x27;rgba(158,148,128,0.92)&#x27;:&#x27;rgba(215,205,188,0.96)&#x27;);
+  c.fillStyle=nutG; c.fill();
+  c.strokeStyle=dark?&#x27;rgba(75,55,25,0.62)&#x27;:&#x27;rgba(55,38,8,0.52)&#x27;;
+  c.lineWidth=0.7; c.stroke(); c.restore();
+
+  // ── Headstock ─────────────────────────────────────────────
+  const hsW=headRight-headLeft;
+  const hsHalf=H*0.29, hsTop=cy-hsHalf, hsBot=cy+hsHalf;
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.60)&#x27;; c.shadowBlur=16; c.shadowOffsetY=5;
+  c.beginPath();
+  c.moveTo(headRight,nTaperT);
+  c.bezierCurveTo(headRight,hsTop+H*0.07,headLeft+hsW*0.62,hsTop+H*0.02,headLeft+hsW*0.36,hsTop+H*0.035);
+  c.bezierCurveTo(headLeft+hsW*0.12,hsTop+H*0.05,headLeft,hsTop+H*0.07,headLeft,hsTop+H*0.11);
+  c.lineTo(headLeft,hsBot-H*0.11);
+  c.bezierCurveTo(headLeft,hsBot-H*0.07,headLeft+hsW*0.12,hsBot-H*0.05,headLeft+hsW*0.36,hsBot-H*0.035);
+  c.bezierCurveTo(headLeft+hsW*0.62,hsBot-H*0.02,headRight,hsBot-H*0.07,headRight,nTaperB);
+  c.closePath();
+  const hsG=c.createLinearGradient(headLeft,hsTop,headLeft+hsW,hsBot);
+  if(dark){
+    hsG.addColorStop(0,&#x27;#180A02&#x27;); hsG.addColorStop(0.25,&#x27;#321808&#x27;);
+    hsG.addColorStop(0.5,&#x27;#261204&#x27;); hsG.addColorStop(0.75,&#x27;#321808&#x27;);
+    hsG.addColorStop(1,&#x27;#180A02&#x27;);
+  } else {
+    hsG.addColorStop(0,&#x27;#42220E&#x27;); hsG.addColorStop(0.25,&#x27;#66361A&#x27;);
+    hsG.addColorStop(0.5,&#x27;#522A12&#x27;); hsG.addColorStop(0.75,&#x27;#66361A&#x27;);
+    hsG.addColorStop(1,&#x27;#42220E&#x27;);
+  }
+  c.fillStyle=hsG; c.fill();
+  c.strokeStyle=dark?&#x27;rgba(4,1,0,0.95)&#x27;:&#x27;rgba(18,6,0,0.75)&#x27;; c.lineWidth=1.9; c.stroke();
+  c.restore();
+  // Headstock sheen
+  c.save();
+  c.beginPath();
+  c.moveTo(headRight,nTaperT);
+  c.bezierCurveTo(headRight,hsTop+H*0.07,headLeft+hsW*0.62,hsTop+H*0.02,headLeft+hsW*0.36,hsTop+H*0.035);
+  c.bezierCurveTo(headLeft+hsW*0.12,hsTop+H*0.05,headLeft,hsTop+H*0.07,headLeft,hsTop+H*0.11);
+  c.lineTo(headLeft,hsBot-H*0.11);
+  c.bezierCurveTo(headLeft,hsBot-H*0.07,headLeft+hsW*0.12,hsBot-H*0.05,headLeft+hsW*0.36,hsBot-H*0.035);
+  c.bezierCurveTo(headLeft+hsW*0.62,hsBot-H*0.02,headRight,hsBot-H*0.07,headRight,nTaperB);
+  c.closePath(); c.clip();
+  const hsS=c.createLinearGradient(headLeft,hsTop,headLeft+hsW*0.65,cy);
+  hsS.addColorStop(0,&#x27;rgba(255,245,210,0.22)&#x27;);
+  hsS.addColorStop(0.4,&#x27;rgba(255,235,190,0.07)&#x27;);
+  hsS.addColorStop(1,&#x27;rgba(0,0,0,0)&#x27;);
+  c.fillStyle=hsS; c.fillRect(headLeft,hsTop,hsW,hsBot-hsTop); c.restore();
+  // Brand
+  c.save();
+  c.translate(headLeft+hsW*0.53,cy); c.rotate(-Math.PI/2);
+  c.font=`italic bold ${H*0.050}px &#x27;Playfair Display&#x27;,serif`;
+  c.fillStyle=dark?&#x27;rgba(215,168,68,0.58)&#x27;:&#x27;rgba(155,100,25,0.48)&#x27;;
+  c.textAlign=&#x27;center&#x27;; c.fillText(&#x27;CLÁSICA 65&#x27;,0,0); c.restore();
+
+  // ── Tuning machines ───────────────────────────────────────
+  const pegRows=[
+    [cy-H*0.182,-1],[cy-H*0.091,-1],[cy-H*0.004,-1],
+    [cy+H*0.004,+1],[cy+H*0.091,+1],[cy+H*0.182,+1],
+  ];
+  const strYs2=lay.strYs;
+  const pegBX=headLeft+hsW*0.28;
+  pegRows.forEach(([pegY,side],i)=&gt;{
+    const sY=strYs2[i];
+    c.beginPath(); c.moveTo(headRight,sY); c.lineTo(pegBX+H*0.028,pegY);
+    c.strokeStyle=dark?&#x27;rgba(165,128,55,0.40)&#x27;:&#x27;rgba(100,70,20,0.34)&#x27;;
+    c.lineWidth=0.75; c.stroke();
+    c.save();
+    c.shadowColor=&#x27;rgba(0,0,0,0.58)&#x27;; c.shadowBlur=6; c.shadowOffsetY=2.5;
+    c.beginPath();
+    c.ellipse(pegBX+H*0.028,pegY,H*0.026,H*0.015,0,0,Math.PI*2);
+    const rg=c.createRadialGradient(pegBX+H*0.020,pegY-H*0.005,1,pegBX+H*0.028,pegY,H*0.026);
+    rg.addColorStop(0,&#x27;#f0f0f0&#x27;); rg.addColorStop(0.38,&#x27;#c2c2c2&#x27;);
+    rg.addColorStop(0.78,&#x27;#888&#x27;); rg.addColorStop(1,&#x27;#555&#x27;);
+    c.fillStyle=rg; c.fill();
+    c.strokeStyle=&#x27;rgba(0,0,0,0.48)&#x27;; c.lineWidth=0.9; c.stroke(); c.restore();
+    c.beginPath(); c.arc(pegBX+H*0.028,pegY,H*0.0042,0,Math.PI*2);
+    c.fillStyle=&#x27;rgba(0,0,0,0.65)&#x27;; c.fill();
+    const kX1=headLeft+hsW*0.14, kX2=headLeft+hsW*0.016;
+    c.beginPath(); c.moveTo(kX1,pegY); c.lineTo(kX2,pegY);
+    c.strokeStyle=dark?&#x27;#b0b0b0&#x27;:&#x27;#929292&#x27;;
+    c.lineWidth=3.8; c.lineCap=&#x27;round&#x27;; c.stroke(); c.lineCap=&#x27;butt&#x27;;
+    c.beginPath(); c.arc(kX2,pegY,5.0,0,Math.PI*2);
+    const bg2=c.createRadialGradient(kX2-1.8,pegY-1.8,0.5,kX2,pegY,5.0);
+    bg2.addColorStop(0,dark?&#x27;#e0e0e0&#x27;:&#x27;#d0d0d0&#x27;);
+    bg2.addColorStop(0.7,dark?&#x27;#a0a0a0&#x27;:&#x27;#909090&#x27;);
+    bg2.addColorStop(1,dark?&#x27;#686868&#x27;:&#x27;#585858&#x27;);
+    c.fillStyle=bg2; c.fill();
+    c.strokeStyle=&#x27;rgba(0,0,0,0.42)&#x27;; c.lineWidth=0.8; c.stroke();
+  });
+
+  // ── Bridge ────────────────────────────────────────────────
+  const bLeft=brgCX-brgW*0.5, bTop=brgY-brgH;
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.58)&#x27;; c.shadowBlur=10;
+  c.shadowOffsetX=2.5; c.shadowOffsetY=5;
+  c.beginPath(); c.roundRect(bLeft,bTop,brgW,brgH,[3,3,6,6]);
+  const bG=c.createLinearGradient(bLeft,bTop,bLeft+brgW*0.45,bTop+brgH);
+  bG.addColorStop(0,dark?&#x27;#281408&#x27;:&#x27;#180802&#x27;);
+  bG.addColorStop(0.3,dark?&#x27;#381C0E&#x27;:&#x27;#241008&#x27;);
+  bG.addColorStop(0.65,dark?&#x27;#180A04&#x27;:&#x27;#0E0602&#x27;);
+  bG.addColorStop(1,dark?&#x27;#0A0402&#x27;:&#x27;#060200&#x27;);
+  c.fillStyle=bG; c.fill();
+  c.strokeStyle=dark?&#x27;rgba(190,130,55,0.38)&#x27;:&#x27;rgba(120,72,20,0.32)&#x27;;
+  c.lineWidth=0.9; c.stroke(); c.restore();
+  // Saddle slot
+  c.beginPath(); c.roundRect(bLeft+brgW*0.06,bTop+brgH*0.20,brgW*0.88,brgH*0.13,1);
+  c.fillStyle=&#x27;rgba(0,0,0,0.42)&#x27;; c.fill();
+  // Saddle
+  c.save();
+  c.shadowColor=&#x27;rgba(0,0,0,0.32)&#x27;; c.shadowBlur=2.5; c.shadowOffsetY=1;
+  c.beginPath(); c.roundRect(bLeft+brgW*0.07,bTop+brgH*0.24,brgW*0.86,brgH*0.21,2.5);
+  const sG=c.createLinearGradient(0,bTop+brgH*0.24,0,bTop+brgH*0.45);
+  sG.addColorStop(0,dark?&#x27;rgba(242,234,220,0.98)&#x27;:&#x27;rgba(255,250,240,1)&#x27;);
+  sG.addColorStop(0.5,dark?&#x27;rgba(222,212,192,0.96)&#x27;:&#x27;rgba(240,234,218,0.98)&#x27;);
+  sG.addColorStop(1,dark?&#x27;rgba(182,170,150,0.92)&#x27;:&#x27;rgba(212,202,182,0.96)&#x27;);
+  c.fillStyle=sG; c.fill(); c.restore();
+  // String holes
+  for(let p=0;p&lt;6;p++){
+    const hx=bLeft+brgW*(0.12+p*0.145);
+    const hy=bTop+brgH*0.64;
+    c.beginPath(); c.ellipse(hx,hy,brgW*0.026,brgH*0.23,0,0,Math.PI*2);
+    c.fillStyle=&#x27;rgba(0,0,0,0.68)&#x27;; c.fill();
+    c.beginPath(); c.arc(hx,hy-brgH*0.04,brgW*0.019,0,Math.PI*2);
+    const kG=c.createRadialGradient(hx-1,hy-brgH*0.06,0.5,hx,hy-brgH*0.04,brgW*0.019);
+    kG.addColorStop(0,dark?&#x27;rgba(210,168,85,0.92)&#x27;:&#x27;rgba(185,138,65,0.92)&#x27;);
+    kG.addColorStop(1,dark?&#x27;rgba(135,92,30,0.72)&#x27;:&#x27;rgba(105,65,15,0.72)&#x27;);
+    c.fillStyle=kG; c.fill();
+  }
+
+  // ── Sound hole ────────────────────────────────────────────
+  // Outer glow rings
+  for(let r=4;r&gt;=0;r--){
+    c.beginPath(); c.arc(holeX,holeY,holeR+r*2.5,0,Math.PI*2);
+    c.fillStyle=`rgba(0,0,0,${0.07*r})`; c.fill();
+  }
+  // Hole
+  c.beginPath(); c.arc(holeX,holeY,holeR,0,Math.PI*2);
+  const hG=c.createRadialGradient(holeX-holeR*0.28,holeY-holeR*0.22,2,holeX,holeY,holeR);
+  hG.addColorStop(0,dark?&#x27;#1C0E05&#x27;:&#x27;#1E0C03&#x27;);
+  hG.addColorStop(0.5,dark?&#x27;#0E0602&#x27;:&#x27;#120500&#x27;);
+  hG.addColorStop(1,dark?&#x27;#040200&#x27;:&#x27;#080300&#x27;);
+  c.fillStyle=hG; c.fill();
+
+  // Rosette: concentric bands
+  const rosRings=[
+    {r:1.118,lw:1.0, col:dark?&#x27;rgba(70,44,8,0.72)&#x27;:&#x27;rgba(52,32,4,0.68)&#x27;},
+    {r:1.096,lw:2.5, col:dark?&#x27;rgba(228,168,52,0.94)&#x27;:&#x27;rgba(198,138,30,0.88)&#x27;},
+    {r:1.072,lw:1.0, col:dark?&#x27;rgba(70,44,8,0.72)&#x27;:&#x27;rgba(52,32,4,0.68)&#x27;},
+    {r:1.052,lw:2.0, col:dark?&#x27;rgba(185,125,38,0.78)&#x27;:&#x27;rgba(155,98,22,0.72)&#x27;},
+    {r:1.033,lw:0.8, col:dark?&#x27;rgba(55,34,6,0.68)&#x27;:&#x27;rgba(40,25,3,0.62)&#x27;},
+    {r:1.015,lw:3.2, col:dark?&#x27;rgba(248,178,42,0.98)&#x27;:&#x27;rgba(218,152,24,0.94)&#x27;},
+  ];
+  rosRings.forEach(({r,lw,col})=&gt;{
+    c.beginPath(); c.arc(holeX,holeY,holeR*r,0,Math.PI*2);
+    c.strokeStyle=col; c.lineWidth=lw; c.stroke();
+  });
+  // Rosette tile mosaic
+  c.save();
+  const tR=holeR*1.054, tW=holeR*0.066, nT=52;
+  for(let t=0;t&lt;nT;t++){
+    const a1=t/nT*Math.PI*2, a2=(t+1)/nT*Math.PI*2, am=(a1+a2)/2;
+    const r1=tR-tW, r2=tR+tW;
+    c.beginPath();
+    c.moveTo(holeX+Math.cos(a1)*r1,holeY+Math.sin(a1)*r1);
+    c.lineTo(holeX+Math.cos(am)*r2,holeY+Math.sin(am)*r2);
+    c.lineTo(holeX+Math.cos(a2)*r1,holeY+Math.sin(a2)*r1);
+    c.lineTo(holeX+Math.cos(am)*(r1*0.965),holeY+Math.sin(am)*(r1*0.965));
+    c.closePath();
+    if(t%3===0) c.fillStyle=dark?&#x27;rgba(245,168,36,0.92)&#x27;:&#x27;rgba(215,135,22,0.86)&#x27;;
+    else if(t%3===1) c.fillStyle=dark?&#x27;rgba(72,36,4,0.88)&#x27;:&#x27;rgba(50,24,2,0.84)&#x27;;
+    else c.fillStyle=dark?&#x27;rgba(205,125,28,0.72)&#x27;:&#x27;rgba(178,100,16,0.68)&#x27;;
+    c.fill();
+  }
+  c.restore();
+
+  // ── Gloss finish overlay: full reflective coat ────────────
+  c.save();
+  traceBody(c,cx,cy,lbRx,lbRy,ubRx,ubRy,wp); c.clip();
+  // Fine specular streak (like studio light catching the lacquer)
+  const streak=c.createLinearGradient(cx-lbRx*0.7,cy-lbRy*0.7,cx+lbRx*0.1,cy+lbRy*0.1);
+  streak.addColorStop(0,&#x27;rgba(255,255,255,0)&#x27;);
+  streak.addColorStop(0.38,&#x27;rgba(255,255,255,0.05)&#x27;);
+  streak.addColorStop(0.50,&#x27;rgba(255,255,255,0.12)&#x27;);
+  streak.addColorStop(0.58,&#x27;rgba(255,255,255,0.03)&#x27;);
+  streak.addColorStop(1,&#x27;rgba(255,255,255,0)&#x27;);
+  c.fillStyle=streak; c.fillRect(cx-lbRx*1.4,cy-lbRy*1.4,lbRx*2.8,lbRy*2.8);
+  c.restore();
+}
+
+// ── Strings ──────────────────────────────────────────────────────────────────
+function drawStrings(c, W, H, t, lay) {
+  const dark=!document.body.classList.contains(&#x27;light-mode&#x27;);
+  const {nutX,bridgeX,strYs,brgY,brgCX,brgW}=lay;
+  const bTieXs=Array.from({length:6},(_,p)=&gt;(brgCX-brgW*0.5)+brgW*(0.12+p*0.145));
+
+  for(let s=0;s&lt;6;s++){
+    const freq=strings[s].freq*harmonic;
+    const phase=t*freq*2*Math.PI;
+    const amp=(s===currentString?amplitude*13:1.5)*(H/300);
+    const col=strings[s].color;
+    const sy=strYs[s];
+    const thick=0.88+s*0.50;
+
+    if(s===currentString){
+      // Envelope ghost (upper + lower)
+      for(const sg of[-1,1]){
+        c.beginPath();
+        for(let x=nutX;x&lt;=bridgeX;x+=2){
+          const xF=(x-nutX)/(bridgeX-nutX);
+          const y=sy+sg*amp*Math.abs(Math.sin(harmonic*Math.PI*xF));
+          x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+        }
+        c.strokeStyle=`${col}1a`; c.lineWidth=thick+2; c.stroke();
+      }
+
+      // Outer wide glow
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=1.5){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+amp*Math.sin(harmonic*Math.PI*xF)*Math.cos(phase);
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.shadowColor=col; c.shadowBlur=22;
+      c.strokeStyle=`${col}55`; c.lineWidth=thick+5; c.stroke();
+      c.shadowBlur=0;
+
+      // Mid glow
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=1.2){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+amp*Math.sin(harmonic*Math.PI*xF)*Math.cos(phase);
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.shadowColor=col; c.shadowBlur=10;
+      c.strokeStyle=`${col}88`; c.lineWidth=thick+2.2; c.stroke();
+      c.shadowBlur=0;
+
+      // Core string
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=1){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+amp*Math.sin(harmonic*Math.PI*xF)*Math.cos(phase);
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.shadowColor=col; c.shadowBlur=5;
+      c.strokeStyle=col; c.lineWidth=thick; c.stroke();
+      c.shadowBlur=0;
+
+      // Metallic highlight stripe
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=1.5){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+amp*Math.sin(harmonic*Math.PI*xF)*Math.cos(phase)-thick*0.42;
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle=&#x27;rgba(255,255,255,0.40)&#x27;; c.lineWidth=thick*0.32; c.stroke();
+
+      // ── Node markers ──
+      for(let n=0;n&lt;=harmonic;n++){
+        const nx=nutX+(bridgeX-nutX)*(n/harmonic);
+        // Outer halo
+        c.beginPath(); c.arc(nx,sy,9,0,Math.PI*2);
+        c.fillStyle=&#x27;rgba(255,70,87,0.15)&#x27;; c.fill();
+        // Middle ring
+        c.beginPath(); c.arc(nx,sy,6.5,0,Math.PI*2);
+        c.fillStyle=&#x27;rgba(255,70,87,0.30)&#x27;; c.fill();
+        // Core
+        c.beginPath(); c.arc(nx,sy,4.8,0,Math.PI*2);
+        c.shadowColor=&#x27;#ff4757&#x27;; c.shadowBlur=18;
+        const ng=c.createRadialGradient(nx-1.6,sy-1.6,0.5,nx,sy,4.8);
+        ng.addColorStop(0,&#x27;#ff9da8&#x27;); ng.addColorStop(0.4,&#x27;#ff4757&#x27;); ng.addColorStop(1,&#x27;#c01828&#x27;);
+        c.fillStyle=ng; c.fill(); c.shadowBlur=0;
+        // White core dot
+        c.beginPath(); c.arc(nx,sy,1.9,0,Math.PI*2);
+        c.fillStyle=&#x27;rgba(255,255,255,0.92)&#x27;; c.fill();
+      }
+
+      // ── Antinode markers ──
+      for(let a=0;a&lt;harmonic;a++){
+        const ax=nutX+(bridgeX-nutX)*((a+0.5)/harmonic);
+        const curAmp=amp*Math.cos(phase);
+        const ay=sy-curAmp;
+        // Outer halo
+        c.beginPath(); c.arc(ax,ay,9.5,0,Math.PI*2);
+        c.fillStyle=&#x27;rgba(255,215,0,0.14)&#x27;; c.fill();
+        // Core
+        c.beginPath(); c.arc(ax,ay,5.5,0,Math.PI*2);
+        c.shadowColor=&#x27;#ffd700&#x27;; c.shadowBlur=16;
+        const ag=c.createRadialGradient(ax-1.8,ay-1.8,0.5,ax,ay,5.5);
+        ag.addColorStop(0,&#x27;#fff9b0&#x27;); ag.addColorStop(0.4,&#x27;#ffd700&#x27;); ag.addColorStop(1,&#x27;#b08800&#x27;);
+        c.fillStyle=ag; c.fill(); c.shadowBlur=0;
+        // Sparkle
+        c.beginPath(); c.arc(ax-1.4,ay-1.4,1.8,0,Math.PI*2);
+        c.fillStyle=&#x27;rgba(255,255,255,0.80)&#x27;; c.fill();
+      }
+
+    } else {
+      // ── Inactive: ambient shimmer ──
+      const shimA=1.1*(H/300);
+      // Shadow
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=2){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+shimA*Math.sin(1.4*Math.PI*xF+t*2.2+s*1.2)+1.4;
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle=&#x27;rgba(0,0,0,0.30)&#x27;; c.lineWidth=thick+0.9; c.stroke();
+      // String body
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=2){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+shimA*Math.sin(1.4*Math.PI*xF+t*2.2+s*1.2);
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle=dark?`${col}68`:`${col}a8`; c.lineWidth=thick; c.stroke();
+      // Wound texture on bass strings
+      if(s&gt;=3){
+        const ws=4.5+s;
+        for(let x=nutX+ws/2;x&lt;bridgeX;x+=ws){
+          const xF=(x-nutX)/(bridgeX-nutX);
+          const y=sy+shimA*Math.sin(1.4*Math.PI*xF+t*2.2+s*1.2);
+          c.beginPath(); c.arc(x,y,thick*0.62,0,Math.PI*2);
+          c.fillStyle=dark?`${col}3a`:`${col}52`; c.fill();
+        }
+      }
+      // Highlight
+      c.beginPath();
+      for(let x=nutX;x&lt;=bridgeX;x+=2){
+        const xF=(x-nutX)/(bridgeX-nutX);
+        const y=sy+shimA*Math.sin(1.4*Math.PI*xF+t*2.2+s*1.2)-thick*0.38;
+        x===nutX?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.strokeStyle=dark?&#x27;rgba(255,255,255,0.10)&#x27;:&#x27;rgba(255,255,255,0.20)&#x27;;
+      c.lineWidth=thick*0.30; c.stroke();
+    }
+  }
+}
+
+// ── Labels overlay ───────────────────────────────────────────────────────────
+function drawFretLabels(c, W, H, dark, lay) {
+  const {nutX,bridgeX,brgY,strYs}=lay;
+  const sy=strYs[currentString];
+
+  // Scale arrow
+  const lineY=Math.min(brgY+H*0.075,H-20);
+  c.beginPath(); c.moveTo(nutX,lineY); c.lineTo(bridgeX,lineY);
+  c.strokeStyle=dark?&#x27;rgba(245,170,38,0.58)&#x27;:&#x27;rgba(85,48,0,0.52)&#x27;;
+  c.lineWidth=1.2; c.setLineDash([5,3]); c.stroke(); c.setLineDash([]);
+  [[nutX,lineY],[bridgeX,lineY]].forEach(([x,y])=&gt;{
+    c.beginPath(); c.moveTo(x,y-5.5); c.lineTo(x,y+5.5);
+    c.strokeStyle=dark?&#x27;rgba(245,170,38,0.68)&#x27;:&#x27;rgba(85,48,0,0.58)&#x27;;
+    c.lineWidth=1.5; c.stroke();
+    c.beginPath();
+    if(x===nutX){c.moveTo(x,y);c.lineTo(x+9,y-3.5);c.lineTo(x+9,y+3.5);}
+    else{c.moveTo(x,y);c.lineTo(x-9,y-3.5);c.lineTo(x-9,y+3.5);}
+    c.fillStyle=dark?&#x27;rgba(245,170,38,0.68)&#x27;:&#x27;rgba(85,48,0,0.58)&#x27;;
+    c.fill();
+  });
+  c.font=`600 ${H*0.050}px &#x27;Source Code Pro&#x27;,monospace`;
+  c.fillStyle=dark?&#x27;rgba(245,170,38,0.84)&#x27;:&#x27;rgba(75,42,0,0.76)&#x27;;
+  c.textAlign=&#x27;center&#x27;;
+  c.fillText(&#x27;L = 65 cm&#x27;,nutX+(bridgeX-nutX)*0.5,lineY-6);
+
+  // Node labels
+  const labY=sy-H*0.21;
+  c.font=`${H*0.044}px &#x27;Lato&#x27;,sans-serif`;
+  for(let i=0;i&lt;=harmonic;i++){
+    const nx=nutX+(bridgeX-nutX)*(i/harmonic);
+    const label=i===0?&#x27;Cejuela&#x27;:i===harmonic?&#x27;Puente&#x27;:`N${i}`;
+    c.beginPath(); c.arc(nx,sy-24,2.8,0,Math.PI*2);
+    c.fillStyle=dark?&#x27;rgba(255,71,87,0.58)&#x27;:&#x27;rgba(195,28,38,0.48)&#x27;; c.fill();
+    c.fillStyle=dark?&#x27;rgba(215,215,235,0.62)&#x27;:&#x27;rgba(28,28,75,0.58)&#x27;;
+    c.textAlign=&#x27;center&#x27;;
+    c.fillText(label,nx,labY&gt;15?labY:15);
+  }
+}
+
+function drawGuitar(t) {
+  const c=gCtx, W=guitarCanvas.width, H=guitarCanvas.height;
+  c.clearRect(0,0,W,H);
+  const dark=!document.body.classList.contains(&#x27;light-mode&#x27;);
+  const lay=getLayout(W,H);
+  drawBackground(c,W,H,dark);
+  drawGuitarBody(c,W,H,dark,lay);
+  drawStrings(c,W,H,t,lay);
+  drawFretLabels(c,W,H,dark,lay);
+}
+
+let lastTime = 0;
+function animate(ts) {
+  if(animRunning) {
+    const dt = (ts - lastTime) / 1000;
+    lastTime = ts;
+    time += Math.min(dt, 0.05);
+  }
+  drawGuitar(time);
+  drawWaveDiagram(time);
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+
+// ============================
+// CONTROLS
+// ============================
+function updateHarmonic(val) {
+  harmonic = parseInt(val);
+  document.getElementById(&#x27;harmonicDisplay&#x27;).textContent = harmonic;
+  document.getElementById(&#x27;harmonicName&#x27;).textContent = harmonicNames[harmonic] || `${harmonic}º Armónico`;
+  updateFormula();
+  updateLiveData();
+}
+
+function updateVelocity(val) {
+  velocity = parseInt(val);
+  document.getElementById(&#x27;velocityDisplay&#x27;).textContent = velocity;
+  updateFormula();
+  updateLiveData();
+}
+
+function updateAmplitude(val) {
+  amplitude = parseFloat(val);
+  document.getElementById(&#x27;ampDisplay&#x27;).textContent = parseFloat(val).toFixed(1);
+}
+
+function updateTension(val) {
+  tension = parseInt(val);
+  document.getElementById(&#x27;tensionDisplay&#x27;).textContent = tension;
+  // Update velocity based on tension: v = sqrt(T/mu)
+  const mu = strings[currentString].mu;
+  const newV = Math.round(Math.sqrt(tension/mu));
+  velocity = Math.min(800, Math.max(100, newV));
+  document.getElementById(&#x27;velocitySlider&#x27;).value = velocity;
+  document.getElementById(&#x27;velocityDisplay&#x27;).textContent = velocity;
+  updateFormula();
+  updateLiveData();
+}
+
+function updateFormula() {
+  const freq = strings[currentString].freq * harmonic;
+  const lambda = (velocity / freq * 100).toFixed(1);
+  const calcFreq = (harmonic * velocity / (2 * L)).toFixed(1);
+  document.getElementById(&#x27;formulaBox&#x27;).children[0].innerHTML =
+    `&lt;span class=&quot;highlight&quot;&gt;Armónico n=${harmonic} (${harmonicNames[harmonic]||harmonic+&#x27;º&#x27;}):&lt;/span&gt;`;
+  document.getElementById(&#x27;formulaResult&#x27;).textContent =
+    `${harmonic} × ${velocity} / (2 × ${L.toFixed(2)}) = ${calcFreq} Hz`;
+  document.getElementById(&#x27;lambdaFormula&#x27;).textContent =
+    `2 × ${(L*100).toFixed(0)} / ${harmonic} = ${(2*L*100/harmonic).toFixed(1)} cm`;
+  document.getElementById(&#x27;nodeCount&#x27;).textContent = harmonic + 1;
+  document.getElementById(&#x27;antinodeCount&#x27;).textContent = harmonic;
+
+  document.getElementById(&#x27;freqDisplay&#x27;).textContent = (strings[currentString].freq * harmonic).toFixed(1);
+  document.getElementById(&#x27;lambdaDisplay&#x27;).textContent = (2*L*100/harmonic).toFixed(1);
+}
+
+function updateLiveData() {
+  const freq = (strings[currentString].freq * harmonic).toFixed(1);
+  const lam = (2*L*100/harmonic).toFixed(1);
+  document.getElementById(&#x27;d-L&#x27;).textContent = `${(L*100).toFixed(0)} cm`;
+  document.getElementById(&#x27;d-n&#x27;).textContent = `n = ${harmonic}`;
+  document.getElementById(&#x27;d-f&#x27;).textContent = `${freq} Hz`;
+  document.getElementById(&#x27;d-v&#x27;).textContent = `${velocity} m/s`;
+  document.getElementById(&#x27;d-lam&#x27;).textContent = `${lam} cm`;
+  document.getElementById(&#x27;d-nodes&#x27;).textContent = harmonic + 1;
+  document.getElementById(&#x27;d-anti&#x27;).textContent = harmonic;
+  document.getElementById(&#x27;noteName&#x27;).textContent = strings[currentString].name;
+}
+
+function selectString(idx, btn) {
+  currentString = idx;
+  document.querySelectorAll(&#x27;.string-btn&#x27;).forEach(b =&gt; b.classList.remove(&#x27;active&#x27;));
+  btn.classList.add(&#x27;active&#x27;);
+  tension = Math.round(strings[idx].mu * velocity * velocity);
+  document.getElementById(&#x27;tensionSlider&#x27;).value = Math.min(200, Math.max(20, tension));
+  document.getElementById(&#x27;tensionDisplay&#x27;).textContent = Math.min(200, Math.max(20, tension));
+  updateFormula();
+  updateLiveData();
+}
+
+function toggleAnimation() {
+  animRunning = !animRunning;
+  document.getElementById(&#x27;animBtn&#x27;).textContent = animRunning ? &#x27;⏸ Pausar&#x27; : &#x27;▶ Reanudar&#x27;;
+}
+
+function resetSim() {
+  time = 0; harmonic = 1; velocity = 423; amplitude = 1.0; tension = 95;
+  document.getElementById(&#x27;harmonicSlider&#x27;).value = 1;
+  document.getElementById(&#x27;velocitySlider&#x27;).value = 423;
+  document.getElementById(&#x27;ampSlider&#x27;).value = 1.0;
+  document.getElementById(&#x27;tensionSlider&#x27;).value = 95;
+  updateHarmonic(1);
+  updateVelocity(423);
+  updateAmplitude(1.0);
+  updateLiveData();
+}
+
+// ============================
+// SOUND
+// ============================
+function playSound() {
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(currentOscillator) { try { currentOscillator.stop(); } catch(e){} }
+
+  const freq = strings[currentString].freq * harmonic;
+  const osc = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+  osc.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  osc.type = &#x27;triangle&#x27;;
+  osc.frequency.value = freq;
+  gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+  gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 2);
+  currentOscillator = osc;
+  showNotification(`🎵 Nota: ${strings[currentString].name} × n=${harmonic} = ${freq.toFixed(1)} Hz`);
+}
+
+// ============================
+// THEME
+// ============================
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle(&#x27;light-mode&#x27;, !isDark);
+  document.getElementById(&#x27;themeBtn&#x27;).textContent = isDark ? &#x27;🌙&#x27; : &#x27;☀️&#x27;;
+}
+
+// ============================
+// ZOOM
+// ============================
+function changeZoom(delta) {
+  zoomLevel = Math.min(2.0, Math.max(0.5, zoomLevel + delta));
+  document.getElementById(&#x27;zoom-wrapper&#x27;).style.transform = `scale(${zoomLevel})`;
+  document.getElementById(&#x27;zoomLabel&#x27;).textContent = Math.round(zoomLevel*100) + &#x27;%&#x27;;
+}
+
+// ============================
+// POSTITS
+// ============================
+const curiosidades = [
+  { title: &#x27;🎸 Dato curioso&#x27;, text: &#x27;La guitarra clásica estándar tiene 65 cm de escala. Esta medida fue popularizada por el luthier Antonio Torres en el siglo XIX.&#x27; },
+  { title: &#x27;🌊 Ondas&#x27;, text: &#x27;Las cuerdas de nylon producen ondas transversales. La velocidad depende de la tensión T y la masa lineal μ: v = √(T/μ)&#x27; },
+  { title: &#x27;🎵 Armónicos&#x27;, text: &#x27;Al tocar la 12ª cinta (traste 12) de una guitarra, obtienes exactamente el doble de la frecuencia fundamental — el 2º armónico.&#x27; },
+  { title: &#x27;📐 Física&#x27;, text: &#x27;El número de nodos de una onda estacionaria es n+1, y el de antinodos es n. ¡El nodo siempre está en los extremos de la cuerda!&#x27; },
+  { title: &#x27;🔬 Ciencia&#x27;, text: &#x27;Helmholtz demostró en 1862 que las cuerdas vibrantes producen simultáneamente todos sus armónicos. El timbre depende de su intensidad relativa.&#x27; },
+  { title: &#x27;⚡ Velocidad&#x27;, text: &#x27;En una cuerda de guitarra clásica, la velocidad de la onda puede variar entre 100 y 600 m/s según la tensión y el grosor.&#x27; },
+  { title: &#x27;🎼 Escala&#x27;, text: &#x27;La escala temperada divide la octava en 12 semitonos iguales. Cada semitono corresponde a un factor de frecuencia de ²¹²√2 ≈ 1.0595.&#x27; },
+  { title: &#x27;🏛️ Historia&#x27;, text: &#x27;Pythagoras descubrió que dos cuerdas producen intervalos musicales armoniosos cuando sus longitudes tienen relaciones de números enteros simples.&#x27; },
+];
+
+let postitIndex = 0;
+function showRandomPostit() {
+  const container = document.getElementById(&#x27;postitContainer&#x27;);
+  const data = curiosidades[postitIndex % curiosidades.length];
+  postitIndex++;
+  if(container.children.length &gt;= 3) container.removeChild(container.children[0]);
+  const el = document.createElement(&#x27;div&#x27;);
+  el.className = &#x27;postit&#x27;;
+  el.innerHTML = `&lt;span class=&quot;postit-close&quot; onclick=&quot;this.parentElement.remove()&quot;&gt;✕&lt;/span&gt;
+    &lt;div class=&quot;postit-title&quot;&gt;${data.title}&lt;/div&gt;
+    ${data.text}`;
+  container.appendChild(el);
+  setTimeout(()=&gt;{ if(el.parentElement) el.remove(); }, 8000);
+}
+
+// Auto-show postit
+setTimeout(showRandomPostit, 2000);
+setInterval(showRandomPostit, 15000);
+
+// ============================
+// INFO MODAL
+// ============================
+function openInfoModal() {
+  document.getElementById(&#x27;infoModal&#x27;).classList.add(&#x27;show&#x27;);
+}
+function closeModal() {
+  document.getElementById(&#x27;infoModal&#x27;).classList.remove(&#x27;show&#x27;);
+}
+
+// ============================
+// SCREENSHOT
+// ============================
+function takeScreenshot() {
+  const flash = document.getElementById(&#x27;flashEl&#x27;);
+  flash.classList.add(&#x27;flash&#x27;);
+  setTimeout(()=&gt;flash.classList.remove(&#x27;flash&#x27;), 500);
+  showNotification(&#x27;📸 Captura guardada (usa Ctrl+Shift+S o tu herramienta del navegador)&#x27;);
+}
+
+// ============================
+// PDF DOWNLOAD
+// ============================
+function downloadPDF() {
+  const freq = (strings[currentString].freq * harmonic).toFixed(1);
+  const lambda = (2*L*100/harmonic).toFixed(1);
+  const content = `
+    &lt;html&gt;
+    &lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;style&gt;
+      body{font-family:Georgia,serif;max-width:700px;margin:40px auto;color:#1a2235;line-height:1.7}
+      h1{color:#c07800;font-size:24px;border-bottom:2px solid #c07800;padding-bottom:8px}
+      h2{color:#c07800;font-size:18px;margin-top:24px}
+      .formula{background:#f0f4ff;border-left:4px solid #c07800;padding:12px 18px;font-family:monospace;margin:10px 0;border-radius:0 8px 8px 0}
+      table{width:100%;border-collapse:collapse;margin:16px 0}
+      th{background:#c07800;color:white;padding:8px 12px;text-align:left}
+      td{padding:8px 12px;border-top:1px solid #dce3f5}
+      tr:nth-child(even) td{background:#f0f4ff}
+      .section{background:#f9f9f9;border:1px solid #dce3f5;padding:16px;border-radius:8px;margin:16px 0}
+    &lt;/style&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+    &lt;h1&gt;🎸 Ondas Estacionarias en Guitarra Clásica&lt;/h1&gt;
+    &lt;p&gt;Reporte generado automáticamente por el simulador interactivo.&lt;/p&gt;
+
+    &lt;h2&gt;Parámetros de la Simulación&lt;/h2&gt;
+    &lt;div class=&quot;section&quot;&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;th&gt;Parámetro&lt;/th&gt;&lt;th&gt;Valor&lt;/th&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Cuerda seleccionada&lt;/td&gt;&lt;td&gt;${strings[currentString].name}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Armónico (n)&lt;/td&gt;&lt;td&gt;n = ${harmonic} (${harmonicNames[harmonic]||harmonic+&#x27;º Armónico&#x27;})&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Frecuencia fundamental&lt;/td&gt;&lt;td&gt;${strings[currentString].freq} Hz&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Frecuencia del armónico&lt;/td&gt;&lt;td&gt;${freq} Hz&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Velocidad de la onda&lt;/td&gt;&lt;td&gt;${velocity} m/s&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Longitud de escala (L)&lt;/td&gt;&lt;td&gt;${(L*100).toFixed(0)} cm&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Longitud de onda (λ)&lt;/td&gt;&lt;td&gt;${lambda} cm&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Número de nodos&lt;/td&gt;&lt;td&gt;${harmonic+1}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Número de antinodos&lt;/td&gt;&lt;td&gt;${harmonic}&lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td&gt;Tensión (T)&lt;/td&gt;&lt;td&gt;${tension} N&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;/div&gt;
+
+    &lt;h2&gt;Fórmulas Aplicadas&lt;/h2&gt;
+    &lt;div class=&quot;formula&quot;&gt;fₙ = n · v / (2L) = ${harmonic} × ${velocity} / (2 × ${L}) = ${(harmonic*velocity/(2*L)).toFixed(1)} Hz&lt;/div&gt;
+    &lt;div class=&quot;formula&quot;&gt;λₙ = 2L / n = 2 × ${(L*100).toFixed(0)} / ${harmonic} = ${lambda} cm&lt;/div&gt;
+    &lt;div class=&quot;formula&quot;&gt;v = √(T/μ)   donde T = tensión, μ = masa lineal de la cuerda&lt;/div&gt;
+
+    &lt;h2&gt;Teoría de Ondas Estacionarias&lt;/h2&gt;
+    &lt;p&gt;Una &lt;strong&gt;onda estacionaria&lt;/strong&gt; se forma por la superposición de dos ondas de igual frecuencia y amplitud que viajan en sentidos opuestos. En la guitarra, ocurre cuando la onda producida por la vibración de la cuerda se refleja en los extremos fijos.&lt;/p&gt;
+    &lt;p&gt;Los &lt;strong&gt;nodos&lt;/strong&gt; son puntos de amplitud nula (cero desplazamiento) y los &lt;strong&gt;antinodos&lt;/strong&gt; son puntos de amplitud máxima.&lt;/p&gt;
+    &lt;p&gt;La condición de resonancia para una cuerda fija en ambos extremos es: L = n·λ/2, lo que da origen a los armónicos.&lt;/p&gt;
+
+    &lt;h2&gt;Cuerdas de la Guitarra Clásica (escala 65 cm)&lt;/h2&gt;
+    &lt;table&gt;
+      &lt;tr&gt;&lt;th&gt;Cuerda&lt;/th&gt;&lt;th&gt;Nota&lt;/th&gt;&lt;th&gt;Freq. fundamental&lt;/th&gt;&lt;th&gt;2º Armónico&lt;/th&gt;&lt;th&gt;3º Armónico&lt;/th&gt;&lt;/tr&gt;
+      ${strings.map((s,i)=&gt;`&lt;tr&gt;&lt;td&gt;${i+1}ª&lt;/td&gt;&lt;td&gt;${s.name}&lt;/td&gt;&lt;td&gt;${s.freq} Hz&lt;/td&gt;&lt;td&gt;${(s.freq*2).toFixed(1)} Hz&lt;/td&gt;&lt;td&gt;${(s.freq*3).toFixed(1)} Hz&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}
+    &lt;/table&gt;
+    &lt;p style=&quot;color:#888;font-size:12px;margin-top:30px;border-top:1px solid #dce3f5;padding-top:10px&quot;&gt;
+      Simulación de Ondas Estacionarias — Física de Cuerdas — Generado el ${new Date().toLocaleDateString(&#x27;es-ES&#x27;, {year:&#x27;numeric&#x27;,month:&#x27;long&#x27;,day:&#x27;numeric&#x27;})}
+    &lt;/p&gt;
+    &lt;/body&gt;&lt;/html&gt;`;
+
+  const blob = new Blob([content], {type:&#x27;text/html&#x27;});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement(&#x27;a&#x27;);
+  a.href = url;
+  a.download = `ondas_guitarra_n${harmonic}_${strings[currentString].name.replace(/[^a-zA-Z]/g,&#x27;&#x27;)}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showNotification(&#x27;📄 Reporte descargado. Abre el archivo y usa Ctrl+P → Guardar como PDF.&#x27;);
+}
+
+// ============================
+// NOTIFICATION
+// ============================
+function showNotification(msg) {
+  const el = document.createElement(&#x27;div&#x27;);
+  el.className = &#x27;notification&#x27;;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(()=&gt;el.remove(), 2800);
+}
+
+// ============================
+// CHATBOT
+// ============================
+const chatKnowledge = {
+  &#x27;nodo&#x27;: &#x27;Un &lt;strong&gt;nodo&lt;/strong&gt; es un punto en la cuerda donde la amplitud es siempre cero. La cuerda no se mueve en esos puntos. Siempre hay nodos en los extremos fijos de la cuerda. Para el armónico n, hay n+1 nodos. 🔴&#x27;,
+  &#x27;antinodo&#x27;: &#x27;Un &lt;strong&gt;antinodo&lt;/strong&gt; es el punto de &lt;em&gt;máxima&lt;/em&gt; amplitud en la onda estacionaria. Se ubica justo en el centro entre dos nodos. Para el armónico n, hay n antinodos. 🟡&#x27;,
+  &#x27;frecuencia&#x27;: &#x27;La frecuencia de cada armónico se calcula con: &lt;br&gt;&lt;code&gt;fₙ = n · v / (2L)&lt;/code&gt;&lt;br&gt;Donde n es el número del armónico, v la velocidad de la onda y L la longitud de la cuerda. ¡Prueba cambiando el armónico en el simulador! 🎵&#x27;,
+  &#x27;longitud de onda&#x27;: &#x27;La longitud de onda para el armónico n es: &lt;code&gt;λₙ = 2L/n&lt;/code&gt;. Para el fundamental (n=1), la longitud de onda es el doble de la cuerda. Observa cómo cambia en el diagrama de ondas. 📏&#x27;,
+  &#x27;onda estacionaria&#x27;: &#x27;Una onda estacionaria se forma cuando dos ondas idénticas viajan en sentidos opuestos. En la guitarra, la onda producida por la cuerda se refleja en los extremos (cejuela y puente) creando patrones fijos de nodos y antinodos. 🌊&#x27;,
+  &#x27;armónicos&#x27;: &#x27;Los &lt;strong&gt;armónicos&lt;/strong&gt; son frecuencias resonantes múltiplas de la fundamental: f₁, 2f₁, 3f₁... En una cuerda de guitarra, el 2º armónico suena una octava más alta. ¡Cada armónico añade un &quot;bucle&quot; a la vibración! 🎼&#x27;,
+  &#x27;velocidad&#x27;: &#x27;La velocidad de la onda en una cuerda es &lt;code&gt;v = √(T/μ)&lt;/code&gt;, donde T es la tensión (en Newtons) y μ la masa lineal (kg/m). ¡Más tensión = mayor velocidad = frecuencias más altas! ⚡&#x27;,
+  &#x27;tensión&#x27;: &#x27;La &lt;strong&gt;tensión&lt;/strong&gt; de la cuerda controla la velocidad de la onda: v = √(T/μ). Los guitarristas afinan sus instrumentos ajustando la tensión con las clavijas. En el simulador puedes variar la tensión. 🔧&#x27;,
+  &#x27;guitarra&#x27;: &#x27;La guitarra clásica tiene 6 cuerdas con escala de 65 cm. Las cuerdas 1-3 son de nylon (agudas) y las 4-6 son trenzadas de metal y nylon (graves). Cada cuerda tiene distinta masa lineal μ, lo que afecta su velocidad de onda. 🎸&#x27;,
+  &#x27;reflexión&#x27;: &#x27;Cuando la onda llega al extremo fijo de la cuerda (cejuela o puente), se refleja con inversión de fase. La superposición de la onda incidente y reflejada crea el patrón estacionario. 🔄&#x27;,
+  &#x27;superposición&#x27;: &#x27;El &lt;strong&gt;principio de superposición&lt;/strong&gt; dice que cuando dos ondas se encuentran, sus desplazamientos se suman. En una cuerda, la onda incidente y reflejada se suman para producir la onda estacionaria. ➕&#x27;,
+  &#x27;default&#x27;: &#x27;Gran pregunta sobre ondas y cuerdas. Las ondas estacionarias en cuerdas son fundamentales en música y física. Puedo explicarte sobre: nodos, antinodos, armónicos, frecuencia, velocidad, tensión, longitud de onda o la guitarra. ¿Qué te interesa? 🎸🌊&#x27;
+};
+
+async function sendChat() {
+  const input = document.getElementById(&#x27;chatInput&#x27;);
+  const question = input.value.trim();
+  if(!question) return;
+  input.value = &#x27;&#x27;;
+  addMessage(question, &#x27;user&#x27;);
+  const typing = addTyping();
+
+  // Use Anthropic API
+  try {
+    const response = await fetch(&#x27;https://api.anthropic.com/v1/messages&#x27;, {
+      method: &#x27;POST&#x27;,
+      headers: { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
+      body: JSON.stringify({
+        model: &#x27;claude-sonnet-4-20250514&#x27;,
+        max_tokens: 1000,
+        system: `Eres un asistente experto en física de ondas, específicamente sobre ondas estacionarias en cuerdas de guitarra. 
+Responde en español de manera clara, concisa (máximo 3 párrafos) y didáctica. 
+Usa emojis relevantes. Incluye fórmulas cuando sean útiles (en texto plano). 
+El contexto es una simulación interactiva de guitarra clásica de 65cm de escala.
+Parámetros actuales: armónico n=${harmonic}, velocidad v=${velocity} m/s, cuerda=${strings[currentString].name}, frecuencia=${(strings[currentString].freq*harmonic).toFixed(1)} Hz.
+Mantén las respuestas cortas y útiles para estudiantes de física.`,
+        messages: [{ role: &#x27;user&#x27;, content: question }]
+      })
+    });
+    typing.remove();
+    if(response.ok) {
+      const data = await response.json();
+      const text = data.content[0].text;
+      addMessage(text, &#x27;bot&#x27;);
+    } else {
+      addMessage(localAnswer(question), &#x27;bot&#x27;);
+    }
+  } catch(e) {
+    typing.remove();
+    addMessage(localAnswer(question), &#x27;bot&#x27;);
+  }
+}
+
+function localAnswer(q) {
+  const ql = q.toLowerCase();
+  for(const key of Object.keys(chatKnowledge)) {
+    if(ql.includes(key)) return chatKnowledge[key];
+  }
+  return chatKnowledge.default;
+}
+
+function addMessage(text, type) {
+  const msgs = document.getElementById(&#x27;chatMessages&#x27;);
+  const div = document.createElement(&#x27;div&#x27;);
+  div.className = `msg ${type}`;
+  div.innerHTML = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const msgs = document.getElementById(&#x27;chatMessages&#x27;);
+  const div = document.createElement(&#x27;div&#x27;);
+  div.className = &#x27;msg bot typing&#x27;;
+  div.innerHTML = &#x27;&lt;div class=&quot;typing-dot&quot;&gt;&lt;/div&gt;&lt;div class=&quot;typing-dot&quot;&gt;&lt;/div&gt;&lt;div class=&quot;typing-dot&quot;&gt;&lt;/div&gt;&#x27;;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function quickAsk(q) {
+  document.getElementById(&#x27;chatInput&#x27;).value = q;
+  sendChat();
+}
+
+// ============================
+// INIT
+// ============================
+window.addEventListener(&#x27;resize&#x27;, () =&gt; {
+  resizeCanvases();
+});
+resizeCanvases();
+updateFormula();
+updateLiveData();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+  "
+    style="width:100%;height:900px;border:none;border-radius:12px;display:block;"
+    title="Simulación Guitarra Interactiva"
+    sandbox="allow-scripts allow-same-origin">
+  </iframe>
+</div>
+</div><!-- /s5 -->
+
+</div><!-- /main -->
+
+<!-- ══ TABLA DE FÓRMULAS ══ -->
+<div class="formula-section" id="formulas">
+  <div class="formula-inner">
+    <div class="section-tag">✦ Referencia rápida</div>
+    <h2>Tabla de Fórmulas</h2>
+    <p class="sub">28 fórmulas esenciales organizadas en 6 categorías. Úsala como guía de estudio.</p>
+
+    <div class="fcat">
+      <div class="fcat-title">01 · Ecuación de onda y magnitudes básicas</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Ecuación de onda transversal</div><div class="fcard-formula ff-v">y(x,t) = A·cos(kx − ωt)</div><div class="fcard-desc"><strong>A</strong>=amplitud, <strong>k</strong>=número de onda, <strong>ω</strong>=frecuencia angular, <strong>t</strong>=tiempo</div></div>
+        <div class="fcard"><div class="fcard-name">Relación fundamental de ondas</div><div class="fcard-formula ff-v">v = λ · f</div><div class="fcard-desc"><strong>v</strong>=velocidad (m/s), <strong>λ</strong>=longitud de onda (m), <strong>f</strong>=frecuencia (Hz)</div></div>
+        <div class="fcard"><div class="fcard-name">Período y frecuencia</div><div class="fcard-formula ff-v">T = 1 / f</div><div class="fcard-desc"><strong>T</strong>=período (s). Tiempo de un ciclo completo. f=1/T.</div></div>
+        <div class="fcard"><div class="fcard-name">Número de onda</div><div class="fcard-formula ff-v">k = 2π / λ</div><div class="fcard-desc">Ciclos por unidad de longitud (rad/m). También k = ω/v.</div></div>
+        <div class="fcard"><div class="fcard-name">Frecuencia angular</div><div class="fcard-formula ff-v">ω = 2π·f = 2π/T</div><div class="fcard-desc">Radianes por segundo. Relaciona f con un ciclo completo (2π rad).</div></div>
+        <div class="fcard"><div class="fcard-name">Velocidad transversal máx.</div><div class="fcard-formula ff-v">vₜₘₐₓ = A · ω</div><div class="fcard-desc">Velocidad máxima de una partícula de la cuerda. Distinta a la velocidad de propagación.</div></div>
+      </div>
+    </div>
+
+    <div class="fcat">
+      <div class="fcat-title">02 · Velocidad de propagación en la cuerda</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Velocidad en cuerda tensa</div><div class="fcard-formula ff-t">v = √(T / μ)</div><div class="fcard-desc"><strong>T</strong>=tensión (N), <strong>μ</strong>=densidad lineal (kg/m). Mayor T → mayor v.</div></div>
+        <div class="fcard"><div class="fcard-name">Densidad lineal de masa</div><div class="fcard-formula ff-t">μ = m / L</div><div class="fcard-desc"><strong>m</strong>=masa total (kg), <strong>L</strong>=longitud (m). Cuerdas gruesas tienen mayor μ.</div></div>
+        <div class="fcard"><div class="fcard-name">Proporcionalidades clave</div><div class="fcard-formula ff-t">v ∝ √T &nbsp;·&nbsp; v ∝ 1/√μ</div><div class="fcard-desc">×4 T → ×2 v. ×4 μ → ÷2 v.</div></div>
+      </div>
+    </div>
+
+    <div class="fcat">
+      <div class="fcat-title">03 · Ondas estacionarias y resonancia</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Ecuación de onda estacionaria</div><div class="fcard-formula ff-r">y(x,t) = 2A·sen(kx)·cos(ωt)</div><div class="fcard-desc">Superposición de onda incidente + reflejada de igual amplitud y frecuencia.</div></div>
+        <div class="fcard"><div class="fcard-name">Condición de resonancia</div><div class="fcard-formula ff-r">L = n · λ/2 &nbsp;(n=1,2,3…)</div><div class="fcard-desc">La longitud debe ser múltiplo entero de semilongitudes de onda.</div></div>
+        <div class="fcard"><div class="fcard-name">Longitud de onda del armónico n</div><div class="fcard-formula ff-r">λₙ = 2L / n</div><div class="fcard-desc">Mayor armónico → menor λ → más ciclos en la cuerda.</div></div>
+        <div class="fcard"><div class="fcard-name">Posición de los nodos</div><div class="fcard-formula ff-r">xₙ = n · λ/2</div><div class="fcard-desc">Puntos de amplitud siempre cero. Los extremos fijos son siempre nodos.</div></div>
+        <div class="fcard"><div class="fcard-name">Posición de los antinodos</div><div class="fcard-formula ff-r">xₐ = (2n+1) · λ/4</div><div class="fcard-desc">Puntos de amplitud máxima (2A). Situados entre nodos consecutivos.</div></div>
+        <div class="fcard"><div class="fcard-name">Separaciones clave</div><div class="fcard-formula ff-r">N–N = λ/2 &nbsp;·&nbsp; N–A = λ/4</div><div class="fcard-desc">Distancia entre nodos = λ/2. Entre nodo y antinodo = λ/4.</div></div>
+      </div>
+    </div>
+
+    <div class="fcat">
+      <div class="fcat-title">04 · Armónicos y frecuencias naturales</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Frecuencia fundamental</div><div class="fcard-formula ff-a">f₁ = (1/2L) · √(T/μ)</div><div class="fcard-desc">Frecuencia más baja de resonancia. Base de todos los armónicos.</div></div>
+        <div class="fcard"><div class="fcard-name">Frecuencia del n-ésimo armónico</div><div class="fcard-formula ff-a">fₙ = n · f₁ = (n/2L)·√(T/μ)</div><div class="fcard-desc">Todos los armónicos son múltiplos enteros de la fundamental.</div></div>
+        <div class="fcard"><div class="fcard-name">Leyes de Mersenne</div><div class="fcard-formula ff-a">f ∝ 1/L · √T · 1/√μ</div><div class="fcard-desc">f es inversamente proporcional a L, directamente a √T e inversamente a √μ.</div></div>
+        <div class="fcard"><div class="fcard-name">Relación de octava</div><div class="fcard-formula ff-a">f_octava = 2 · f</div><div class="fcard-desc">Una octava = exactamente el doble de frecuencia. El armónico 2 es una octava sobre el fundamental.</div></div>
+        <div class="fcard"><div class="fcard-name">Semitono (escala temperada)</div><div class="fcard-formula ff-a">fₙ₊₁ = fₙ · 2^(1/12)</div><div class="fcard-desc">Cada traste multiplica f por 2^(1/12) ≈ 1.0595. 12 semitonos = 1 octava.</div></div>
+        <div class="fcard"><div class="fcard-name">Longitud activa (traste n)</div><div class="fcard-formula ff-a">Lₙ = L₀ · 2^(−n/12)</div><div class="fcard-desc"><strong>L₀</strong>≈65 cm. Traste 12 → L₀/2 → octava. Relación geométrica exacta.</div></div>
+      </div>
+    </div>
+
+    <div class="fcat">
+      <div class="fcat-title">05 · Energía y Potencia</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Energía por longitud de onda</div><div class="fcard-formula ff-g">E = ½·μ·A²·ω²·λ</div><div class="fcard-desc"><strong>μ</strong>=dens. lineal, <strong>A</strong>=amplitud, <strong>ω</strong>=frec. angular, <strong>λ</strong>=long. de onda.</div></div>
+        <div class="fcard"><div class="fcard-name">Potencia promedio</div><div class="fcard-formula ff-g">P = ½·μ·A²·ω²·v</div><div class="fcard-desc">Energía por segundo. ×2A → ×4P. ×2f → ×4P.</div></div>
+        <div class="fcard"><div class="fcard-name">Densidad de energía lineal</div><div class="fcard-formula ff-g">u = ½·μ·A²·ω²</div><div class="fcard-desc">Energía por unidad de longitud de cuerda (J/m).</div></div>
+        <div class="fcard"><div class="fcard-name">Relación energía–amplitud</div><div class="fcard-formula ff-g">E ∝ A² &nbsp;·&nbsp; E ∝ f²</div><div class="fcard-desc">La energía crece con el cuadrado de A y con el cuadrado de f.</div></div>
+      </div>
+    </div>
+
+    <div class="fcat">
+      <div class="fcat-title">06 · Principio de superposición e interferencia</div>
+      <div class="fgrid">
+        <div class="fcard"><div class="fcard-name">Principio de superposición</div><div class="fcard-formula ff-s">y = y₁ + y₂</div><div class="fcard-desc">La deformación resultante es la suma algebraica de las ondas individuales.</div></div>
+        <div class="fcard"><div class="fcard-name">Interferencia constructiva</div><div class="fcard-formula ff-s">φ = 0°, 360°, 720°…</div><div class="fcard-desc">Ondas en fase: amplitud resultante = A₁+A₂. Máxima energía.</div></div>
+        <div class="fcard"><div class="fcard-name">Interferencia destructiva</div><div class="fcard-formula ff-s">φ = 180°, 540°…</div><div class="fcard-desc">Ondas en oposición: se cancelan. Si A₁=A₂, resultado=0.</div></div>
+        <div class="fcard"><div class="fcard-name">Diferencia de fase</div><div class="fcard-formula ff-s">φ = (2π/λ) · Δx</div><div class="fcard-desc">Diferencia de fase entre dos puntos separados Δx en la misma onda.</div></div>
+      </div>
+    </div>
+
+    <div class="vbadges">
+      <div class="section-tag" style="margin-bottom:.6rem;width:100%">Variables y unidades</div>
+      <span class="vb">A = Amplitud (m)</span><span class="vb">λ = Long. de onda (m)</span>
+      <span class="vb">f = Frecuencia (Hz)</span><span class="vb">T = Período (s)</span>
+      <span class="vb">v = Velocidad (m/s)</span><span class="vb">k = Número de onda (rad/m)</span>
+      <span class="vb">ω = Frec. angular (rad/s)</span><span class="vb">μ = Dens. lineal (kg/m)</span>
+      <span class="vb">T = Tensión (N)</span><span class="vb">n = N° de armónico</span>
+      <span class="vb">L = Longitud cuerda (m)</span><span class="vb">φ = Fase (rad / °)</span>
+      <span class="vb">P = Potencia (W)</span><span class="vb">E = Energía (J)</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>Mariana Alzate · Manuela Foronda · Camila Marín</strong><br>
+  Cuadernillo Interactivo · Movimiento Ondulatorio · Física Ondulatoria
+  <div class="feq">v = λ·f &nbsp;|&nbsp; v = √(T/μ) &nbsp;|&nbsp; fₙ = n·f₁ &nbsp;|&nbsp; y(x,t) = 2A·sen(kx)·cos(ωt)</div>
+</footer>
+
+<!-- ══════════════ SCRIPTS ══════════════ -->
+<script>
+const S={1:{t:0,p:false},2:{t:0,p:false},3:{t:0,p:false},4:{t:0,p:false},5:{t:0,p:false,decay:0}};
+function rst(id){S[id].t=0;if(id===5)S[5].decay=0;}
+['b1','b2','b3','b4','b5'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('click',()=>{const n=i+1;S[n].p=!S[n].p;el.textContent=S[n].p?'▶ Reanudar':'⏸ Pausar';});
+});
+function pluck(){S[5].decay=1;}
+if(document.getElementById('a5s'))document.getElementById('a5s').addEventListener('input',pluck);
+if(document.getElementById('a5f'))document.getElementById('a5f').addEventListener('input',pluck);
+
+function mkC(id,h){
+  const c=document.getElementById('c'+id);
+  const dpr=window.devicePixelRatio||1;
+  const W=c.parentElement.clientWidth-20;
+  c.width=W*dpr;c.height=h*dpr;c.style.width=W+'px';c.style.height=h+'px';
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  return{ctx,W,H:h};
+}
+function bg(ctx,W,H){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
+function grid(ctx,W,H){
+  ctx.strokeStyle='rgba(124,58,237,.06)';ctx.lineWidth=.5;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+}
+function axis(ctx,W,cy,col='rgba(124,58,237,.15)'){
+  ctx.strokeStyle=col;ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(12,cy);ctx.lineTo(W-12,cy);ctx.stroke();ctx.setLineDash([]);
+}
+
+/* ── SIM 1 ── */
+const CV1=mkC(1,200);
+(function L1(){
+  const{ctx,W,H}=CV1,cy=H/2;
+  const A=+document.getElementById('a1a').value;
+  const f=+document.getElementById('a1f').value;
+  const sp=+document.getElementById('a1s').value;
+  document.getElementById('v1a').textContent=A+' px';
+  document.getElementById('v1f').textContent=f.toFixed(1)+' Hz';
+  document.getElementById('v1s').textContent=sp.toFixed(2);
+  document.getElementById('p1l').textContent='λ='+(sp/f).toFixed(2)+' u';
+  document.getElementById('p1t').textContent='T='+(1/f).toFixed(2)+' s';
+  document.getElementById('p1v').textContent='v='+sp.toFixed(2)+' u/s';
+  if(!S[1].p)S[1].t+=.016;
+  const t=S[1].t,k=2*Math.PI*f/sp,om=2*Math.PI*f;
+  bg(ctx,W,H);grid(ctx,W,H);axis(ctx,W,cy);
+  ctx.shadowColor='rgba(124,58,237,.3)';ctx.shadowBlur=14;
+  const g=ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'#a78bfa');g.addColorStop(.5,'#7c3aed');g.addColorStop(1,'#2dd4bf');
+  ctx.beginPath();ctx.strokeStyle=g;ctx.lineWidth=2.5;
+  for(let x=0;x<=W;x++){const y=cy-A*Math.cos(k*(x/W*10)-om*t);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.shadowBlur=0;
+  const px=(W*.45+t*sp*18)%W, py=cy-A*Math.cos(k*(px/W*10)-om*t);
+  ctx.fillStyle='#f472b6';ctx.shadowColor='rgba(244,114,182,.7)';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(251,191,36,.45)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(44,cy-A);ctx.lineTo(44,cy+A);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#d97706';ctx.font='500 10px Space Grotesk';ctx.fillText('A='+A,49,cy-A/2+4);
+  requestAnimationFrame(L1);
+})();
+
+/* ── SIM 2 ── */
+const CV2=mkC(2,220);
+const HN=['','Fundamental','2° Armónico','3° Armónico','4° Armónico','5° Armónico','6° Armónico'];
+(function L2(){
+  const{ctx,W,H}=CV2,cy=H/2;
+  const n=+document.getElementById('a2n').value;
+  const A=+document.getElementById('a2a').value;
+  const sp=+document.getElementById('a2s').value;
+  document.getElementById('v2n').textContent='n='+n+' '+HN[n];
+  document.getElementById('v2a').textContent=A+' px';
+  document.getElementById('v2s').textContent=sp.toFixed(2);
+  document.getElementById('p2n').textContent='Nodos:'+(n+1);
+  document.getElementById('p2a').textContent='Antinodos:'+n;
+  document.getElementById('p2f').textContent='f'+n+'='+n+'·f₁';
+  document.getElementById('p2l').textContent='λ=2L/'+n;
+  if(!S[2].p)S[2].t+=.016*sp;
+  const t=S[2].t,om=2*Math.PI*1.5,x0=30,x1=W-30,L=x1-x0;
+  bg(ctx,W,H);grid(ctx,W,H);axis(ctx,W,cy,'rgba(45,212,191,.2)');
+  ctx.globalAlpha=.14;
+  for(const dir of[1,-1]){
+    ctx.strokeStyle=dir>0?'#a78bfa':'#2dd4bf';ctx.lineWidth=1.6;ctx.beginPath();
+    for(let xi=0;xi<=L;xi++){const xn=xi/L*Math.PI*n;const y=cy-A*Math.cos(xn-dir*om*t);xi===0?ctx.moveTo(x0+xi,y):ctx.lineTo(x0+xi,y);}
+    ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(99,102,241,.18)';ctx.lineWidth=1.2;ctx.setLineDash([4,3]);
+  for(const sg of[1,-1]){ctx.beginPath();for(let xi=0;xi<=L;xi++){const xn=xi/L*Math.PI*n;const y=cy-sg*A*Math.abs(Math.sin(xn));xi===0?ctx.moveTo(x0+xi,y):ctx.lineTo(x0+xi,y);}ctx.stroke();}
+  ctx.setLineDash([]);
+  ctx.shadowColor='rgba(45,212,191,.38)';ctx.shadowBlur=14;
+  const sg=ctx.createLinearGradient(x0,0,x1,0);
+  sg.addColorStop(0,'#7c3aed');sg.addColorStop(.5,'#2dd4bf');sg.addColorStop(1,'#7c3aed');
+  ctx.strokeStyle=sg;ctx.lineWidth=3;ctx.beginPath();
+  for(let xi=0;xi<=L;xi++){const xn=xi/L*Math.PI*n;const y=cy-A*Math.sin(xn)*Math.cos(om*t);xi===0?ctx.moveTo(x0+xi,y):ctx.lineTo(x0+xi,y);}
+  ctx.stroke();ctx.shadowBlur=0;
+  for(let i=0;i<=n;i++){
+    const xi=x0+(i/n)*L;
+    ctx.fillStyle='#2dd4bf';ctx.shadowColor='rgba(45,212,191,.7)';ctx.shadowBlur=8;
+    ctx.beginPath();ctx.arc(xi,cy,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#0d9488';ctx.font='700 8px Space Mono';ctx.fillText('N',xi-4,cy+15);
+  }
+  for(let i=1;i<=n;i++){
+    const xi=x0+((i-.5)/n)*L;
+    ctx.fillStyle='#f472b6';ctx.shadowColor='rgba(244,114,182,.6)';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(xi,cy,3.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f472b6';ctx.font='700 8px Space Mono';ctx.fillText('A',xi-4,cy-10);
+  }
+  ctx.shadowBlur=0;
+  [[x0],[x1]].forEach(([xp])=>{ctx.fillStyle='#12091f';ctx.fillRect(xp-4,cy-28,8,56);});
+  requestAnimationFrame(L2);
+})();
+
+/* ── SIM 3 ── */
+const CV3=mkC(3,290);
+(function L3(){
+  const{ctx,W,H}=CV3;
+  const A1=+document.getElementById('a3a').value;
+  const A2=+document.getElementById('a3b').value;
+  const phi=+document.getElementById('a3p').value*Math.PI/180;
+  const fr=+document.getElementById('a3f').value;
+  document.getElementById('v3a').textContent=A1+' px';
+  document.getElementById('v3b').textContent=A2+' px';
+  document.getElementById('v3p').textContent='φ='+document.getElementById('a3p').value+'°';
+  document.getElementById('v3f').textContent='×'+fr.toFixed(1);
+  const deg=+document.getElementById('a3p').value;
+  const tp=document.getElementById('p3t');
+  if(deg<=20&&fr===1)tp.textContent='✦ Interferencia constructiva (máxima)';
+  else if(deg>=160&&deg<=200&&fr===1)tp.textContent='✦ Interferencia destructiva (cancelación)';
+  else tp.textContent='✦ Interferencia parcial';
+  if(!S[3].p)S[3].t+=.016;
+  const t=S[3].t,om=2*Math.PI*1.5,k=2*Math.PI/(W/2);
+  const r={w1:H*.16,w2:H*.47,res:H*.80};
+  bg(ctx,W,H);grid(ctx,W,H);
+  ctx.fillStyle='#aaa';ctx.font='600 9px Space Mono';
+  ctx.fillText('ONDA 1',14,r.w1-18);ctx.fillText('ONDA 2',14,r.w2-18);
+  ctx.fillStyle='#7c3aed';ctx.fillText('RESULTANTE',14,r.res-18);
+  axis(ctx,W,r.w1,'rgba(167,139,250,.25)');axis(ctx,W,r.w2,'rgba(45,212,191,.22)');axis(ctx,W,r.res,'rgba(124,58,237,.25)');
+  function wv(cy,AA,kk,o2,off,col,sh){
+    ctx.shadowColor=sh;ctx.shadowBlur=10;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();
+    for(let x=0;x<=W;x++){const xn=x/W*8;const y=cy-AA*Math.sin(kk*xn-o2*t+off);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+  wv(r.w1,A1,k,om,0,'#a5b4fc','rgba(165,180,252,.3)');
+  wv(r.w2,A2,k*fr,om*fr,phi,'#5eead4','rgba(94,234,212,.3)');
+  ctx.shadowColor='rgba(124,58,237,.5)';ctx.shadowBlur=16;
+  const rg=ctx.createLinearGradient(0,0,W,0);
+  rg.addColorStop(0,'#f472b6');rg.addColorStop(.4,'#7c3aed');rg.addColorStop(.8,'#2dd4bf');rg.addColorStop(1,'#f472b6');
+  ctx.strokeStyle=rg;ctx.lineWidth=3.5;ctx.beginPath();
+  for(let x=0;x<=W;x++){const xn=x/W*8;const y=r.res-(A1*Math.sin(k*xn-om*t)+A2*Math.sin(k*fr*xn-om*fr*t+phi));x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.shadowBlur=0;
+  requestAnimationFrame(L3);
+})();
+
+/* ── SIM 4 ── */
+const CV4=mkC(4,230);
+(function L4(){
+  const{ctx,W,H}=CV4,cy=H/2;
+  const T=+document.getElementById('a4T').value;
+  const mu=+document.getElementById('a4m').value;
+  const A=+document.getElementById('a4a').value;
+  const v=Math.sqrt(T/mu),f1=v/20;
+  document.getElementById('v4T').textContent='T='+T.toFixed(1)+' N';
+  document.getElementById('v4m').textContent='μ='+mu.toFixed(1)+' kg/m';
+  document.getElementById('v4a').textContent=A+' px';
+  document.getElementById('p4v').textContent='v='+v.toFixed(2)+' m/s';
+  document.getElementById('p4f').textContent='f₁='+f1.toFixed(2)+' Hz';
+  if(!S[4].p)S[4].t+=.016;
+  const t=S[4].t,sf=Math.max(.3,Math.min(v/5,4));
+  const om=2*Math.PI*f1*sf,k=2*Math.PI/(W/2.4);
+  bg(ctx,W,H);grid(ctx,W,H);axis(ctx,W,cy);
+  // velocity bar
+  const bw=Math.min((v/10)*(W-60),W-60);
+  ctx.fillStyle='rgba(251,191,36,.08)';ctx.beginPath();ctx.roundRect(30,10,W-60,14,4);ctx.fill();
+  const bg2=ctx.createLinearGradient(30,0,30+bw,0);
+  bg2.addColorStop(0,'#fde68a');bg2.addColorStop(1,'#d97706');
+  ctx.fillStyle=bg2;ctx.beginPath();ctx.roundRect(30,10,bw,14,4);ctx.fill();
+  ctx.fillStyle='#fbbf24';ctx.font='700 9px Space Mono';ctx.fillText('v='+v.toFixed(2)+' m/s',36,21);
+  ctx.shadowColor='rgba(217,119,6,.3)';ctx.shadowBlur=16;
+  const wg=ctx.createLinearGradient(0,0,W,0);
+  wg.addColorStop(0,'#fbbf24');wg.addColorStop(.5,'#d97706');wg.addColorStop(1,'#92400e');
+  ctx.strokeStyle=wg;ctx.lineWidth=3;ctx.beginPath();
+  for(let x=0;x<=W;x++){const xn=x/W*8;const y=cy-A*Math.sin(k*xn-om*t);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+  ctx.stroke();ctx.shadowBlur=0;
+  const wp=(2*Math.PI/k)*(W/8);
+  ctx.strokeStyle='rgba(124,58,237,.4)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(50,cy+A+18);ctx.lineTo(50+wp,cy+A+18);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#7c3aed';ctx.font='600 10px Space Grotesk';ctx.fillText('← λ →',50+wp/2-18,cy+A+32);
+  const rs=Math.min(T/10,1);
+  ctx.fillStyle=`hsl(${30-rs*18},88%,${50-rs*14}%)`;
+  ctx.fillRect(0,cy-4,10,8);ctx.fillRect(W-10,cy-4,10,8);
+  requestAnimationFrame(L4);
+})();
+
+</script>
+</body>
+</html>
